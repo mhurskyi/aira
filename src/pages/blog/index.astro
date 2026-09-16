@@ -1,0 +1,203 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SeriesProgress from '../../components/SeriesProgress.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.episode - b.data.episode,
+);
+
+const published = posts.map((post) => post.data.episode);
+const latest = posts[posts.length - 1];
+const total = 15;
+const upcoming = Array.from({ length: total }, (_, index) => index + 1).filter(
+  (episode) => !published.includes(episode),
+);
+
+const formatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' });
+---
+
+<Base
+  title="СПОРТИВКА. Історія одягу, який переміг світ"
+  description="Серіал із 15 серій про те, як спортивний костюм пройшов шлях від інвентарю для розминки до одягу, у якому ходять на роботу."
+  ogImage="/og/blog.png"
+>
+  <section class="section head">
+    <div class="shell head__inner">
+      <h1>СПОРТИВКА</h1>
+      <p class="head__sub">Історія одягу, який переміг світ</p>
+      <p class="lede">
+        П'ятнадцять серій про річ, яку придумали, щоб не змерзнути між забігами, а закінчилось тим, що
+        в ній ходять на роботу.
+      </p>
+      {latest && <SeriesProgress current={latest.data.episode} published={published} />}
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="shell">
+      {
+        posts.length === 0 ? (
+          <div class="empty">
+            <h2>Серіал ще не почався</h2>
+            <p>Перша серія з'явиться тут, щойно ви опублікуєте її в /admin.</p>
+          </div>
+        ) : (
+          <ol class="list">
+            {posts.map((post, index) => (
+              <li data-reveal style={`--reveal-index:${index % 4}`}>
+                <a class="row" href={`/blog/${post.id}`}>
+                  <span class="row__ep numeral">{String(post.data.episode).padStart(2, '0')}</span>
+                  <span class="row__main">
+                    <span class="row__title">{post.data.title}</span>
+                    <span class="row__excerpt">{post.data.excerpt}</span>
+                  </span>
+                  {post.data.cover && (
+                    <img
+                      class="row__img"
+                      src={post.data.cover}
+                      alt=""
+                      width="1400"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <span class="row__date">
+                    <time datetime={post.data.publishDate.toISOString()}>
+                      {formatter.format(post.data.publishDate)}
+                    </time>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+
+      {
+        upcoming.length > 0 && (
+          <p class="soon">
+            Ще {upcoming.length} серій у роботі. Наступна виходить під номером{' '}
+            <span class="numeral">{upcoming[0]}</span>.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 48rem;
+  }
+
+  .head h1 {
+    font-size: var(--fs-h1);
+    letter-spacing: 0.01em;
+  }
+
+  .head__sub {
+    font-family: var(--ff-display);
+    font-size: clamp(1.1rem, 1rem + 0.8vw, 1.6rem);
+    color: var(--text-mute);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.35rem 1rem;
+    align-items: start;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition: background-color var(--t-state) var(--ease-out);
+  }
+
+  .row:hover {
+    background: rgb(54 49 40 / 0.03);
+  }
+
+  .row__ep {
+    font-size: 1.5rem;
+    color: var(--accent-ink);
+    line-height: 1.1;
+  }
+
+  .row__main {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .row__title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .row__excerpt {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    max-width: 58ch;
+  }
+
+  .row__img {
+    display: none;
+  }
+
+  .row__date {
+    grid-column: 2;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .soon {
+    margin-top: 1.75rem;
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  .empty {
+    display: grid;
+    gap: 0.75rem;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  @media (min-width: 820px) {
+    .row {
+      grid-template-columns: 3.5rem 1fr 10rem 6rem;
+      align-items: center;
+      gap: 1.75rem;
+      padding-block: 1.1rem;
+    }
+
+    .row__img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: var(--r-card);
+    }
+
+    .row__date {
+      grid-column: auto;
+      text-align: right;
+    }
+  }
+</style>

@@ -1,0 +1,166 @@
+{
+  "placeholder": true,
+  "note": "ЗАПОВНІТЬ СВОЇМИ ЛЕКАЛАМИ. Значення нижче тимчасові, вони не з ваших вимірів. Редагується в /admin, розділ «Розмірна сітка».",
+  "updated": "2026-08-19",
+  "unit": "см",
+  "chest": [
+    {
+      "size": "XS",
+      "from": 78,
+      "to": 83
+    },
+    {
+      "size": "S",
+      "from": 84,
+      "to": 89
+    },
+    {
+      "size": "M",
+      "from": 90,
+      "to": 95
+    },
+    {
+      "size": "L",
+      "from": 96,
+      "to": 102
+    },
+    {
+      "size": "XL",
+      "from": 103,
+      "to": 109
+    },
+    {
+      "size": "XXL",
+      "from": 110,
+      "to": 118
+    }
+  ],
+  "hips": [
+    {
+      "size": "XS",
+      "from": 84,
+      "to": 89
+    },
+    {
+      "size": "S",
+      "from": 90,
+      "to": 95
+    },
+    {
+      "size": "M",
+      "from": 96,
+      "to": 101
+    },
+    {
+      "size": "L",
+      "from": 102,
+      "to": 108
+    },
+    {
+      "size": "XL",
+      "from": 109,
+      "to": 115
+    },
+    {
+      "size": "XXL",
+      "from": 116,
+      "to": 124
+    }
+  ],
+  "models": [
+    {
+      "name": "Костюм AIRA Classic",
+      "rows": [
+        {
+          "size": "XS",
+          "chest": "78-83",
+          "hips": "84-89",
+          "sleeve": 60,
+          "insideLeg": 78
+        },
+        {
+          "size": "S",
+          "chest": "84-89",
+          "hips": "90-95",
+          "sleeve": 61,
+          "insideLeg": 79
+        },
+        {
+          "size": "M",
+          "chest": "90-95",
+          "hips": "96-101",
+          "sleeve": 62,
+          "insideLeg": 80
+        },
+        {
+          "size": "L",
+          "chest": "96-102",
+          "hips": "102-108",
+          "sleeve": 63,
+          "insideLeg": 81
+        },
+        {
+          "size": "XL",
+          "chest": "103-109",
+          "hips": "109-115",
+          "sleeve": 64,
+          "insideLeg": 82
+        },
+        {
+          "size": "XXL",
+          "chest": "110-118",
+          "hips": "116-124",
+          "sleeve": 65,
+          "insideLeg": 83
+        }
+      ]
+    },
+    {
+      "name": "Термобілизна AIRA Base",
+      "rows": [
+        {
+          "size": "XS",
+          "chest": "78-83",
+          "hips": "84-89",
+          "sleeve": 59,
+          "insideLeg": 77
+        },
+        {
+          "size": "S",
+          "chest": "84-89",
+          "hips": "90-95",
+          "sleeve": 60,
+          "insideLeg": 78
+        },
+        {
+          "size": "M",
+          "chest": "90-95",
+          "hips": "96-101",
+          "sleeve": 61,
+          "insideLeg": 79
+        },
+        {
+          "size": "L",
+          "chest": "96-102",
+          "hips": "102-108",
+          "sleeve": 62,
+          "insideLeg": 80
+        },
+        {
+          "size": "XL",
+          "chest": "103-109",
+          "hips": "109-115",
+          "sleeve": 63,
+          "insideLeg": 81
+        },
+        {
+          "size": "XXL",
+          "chest": "110-118",
+          "hips": "116-124",
+          "sleeve": 64,
+          "insideLeg": 82
+        }
+      ]
+    }
+  ]
+}

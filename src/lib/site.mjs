@@ -1,0 +1,70 @@
+// Single source of truth for anything that changes when the domains move.
+// The store leaves Horoshop for shop.wearaira.com later; only SHOP_URL changes.
+
+export const SITE_URL = 'https://wearaira.com';
+export const SHOP_URL = 'https://shop711401.horoshop.ua';
+
+export const BRAND = {
+  // Wordmark used in the interface, matching the store.
+  name: 'AIRA',
+  // Legal and domain name, used in title, og tags and the footer.
+  legalName: 'WEAR AIRA',
+  slogan: 'Не перевдягайся.',
+  positioning: 'Одяг, у якому не треба перевдягатись',
+};
+
+export const CONTACTS = {
+  email: 'hello@wearaira.com',
+  telegram: { handle: '@wearaira', url: 'https://t.me/wearaira' },
+  instagram: { handle: '@weare.aira', url: 'https://www.instagram.com/weare.aira/' },
+  tiktok: { handle: '@weare.aira', url: 'https://www.tiktok.com/@weare.aira' },
+  threads: { handle: '@weare.aira', url: 'https://www.threads.net/@weare.aira' },
+};
+
+/**
+ * Store sections mirrored in the site navigation, in the store's own order.
+ *
+ * Not written by hand: `npm run sync:sections` reads them off the live menu,
+ * and the build does the same before every deploy. Some slugs read older than
+ * their labels (`/verkh/` is «Кофти та худі» now) because the store renamed
+ * sections without changing URLs — that is the store's doing, not a typo.
+ *
+ * Edit `scripts/sync-shop-sections.mjs`, never the generated file.
+ */
+export { SHOP_SECTIONS } from './shop-sections.generated.mjs';
+
+export const NAV = [
+  { label: 'Розмір', href: '/size' },
+  { label: 'Шари', href: '/layers' },
+  { label: 'Блог', href: '/blog' },
+  { label: 'Таблиця', href: '/sizes' },
+  { label: 'Відгуки', href: '/reviews' },
+];
+
+/**
+ * Every outbound link to the store goes through here so the UTM shape stays
+ * identical everywhere and the domain lives in exactly one place.
+ * @param {{ medium: string, path?: string, campaign?: string }} options
+ */
+export function shopUrl({ medium, path = '/', campaign }) {
+  const url = new URL(path, SHOP_URL);
+  url.searchParams.set('utm_source', 'site');
+  url.searchParams.set('utm_medium', medium);
+  if (campaign) url.searchParams.set('utm_campaign', campaign);
+  return url.toString();
+}
+
+/**
+ * The build emits files (`/size.html`), but the host serves them without the
+ * extension (`/size`). Astro.url.pathname reports the file path at build time,
+ * so anything comparing or publishing a URL has to normalise it first.
+ * @param {string} pathname
+ */
+export function cleanPath(pathname) {
+  const path = pathname
+    .replace(/\.html$/, '')
+    .replace(/\/index$/, '')
+    .replace(/\/+$/, '');
+  return path || '/';
+}
+

@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import ShopLink from '../components/ShopLink.astro';
+import { NAV } from '../lib/site.mjs';
+---
+
+<Base
+  title="Сторінку не знайдено"
+  description="Такої сторінки на сайті немає."
+  noindex
+>
+  <section class="section nf">
+    <div class="shell nf__inner">
+      <p class="nf__code numeral">404</p>
+      <h1>Такої сторінки немає</h1>
+      <p class="lede">
+        Можливо, адреса змінилась. Якщо ви прийшли за QR з бирки, перевірте, чи повністю
+        відсканувався код.
+      </p>
+
+      <ul class="nf__links">
+        {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+
+      <ShopLink medium="404">До магазину</ShopLink>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf__inner {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 42rem;
+  }
+
+  .nf__code {
+    font-size: clamp(4rem, 2.5rem + 8vw, 8rem);
+    color: var(--accent-ink);
+    letter-spacing: -0.03em;
+  }
+
+  .nf__links {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .nf__links a {
+    display: inline-block;
+    font-size: var(--fs-small);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    text-decoration: none;
+    transition: border-color var(--t-micro) var(--ease-out);
+  }
+
+  .nf__links a:hover {
+    border-color: var(--text);
+  }
+</style>

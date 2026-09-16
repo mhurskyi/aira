@@ -1,0 +1,138 @@
+---
+import Logo from './Logo.astro';
+import { BRAND, CONTACTS, NAV, SHOP_SECTIONS, shopUrl } from '../lib/site.mjs';
+
+const year = 2026;
+
+const socials = [
+  { label: 'Instagram', ...CONTACTS.instagram },
+  { label: 'TikTok', ...CONTACTS.tiktok },
+  { label: 'Threads', ...CONTACTS.threads },
+  { label: 'Telegram', ...CONTACTS.telegram },
+];
+---
+
+<footer class="foot">
+  <div class="shell foot__inner">
+    <div class="foot__brand">
+      <Logo size="foot" invert />
+      <p class="foot__slogan">{BRAND.positioning}</p>
+    </div>
+
+    <nav class="foot__col" aria-label="Магазин">
+      <h2 class="foot__title">Магазин</h2>
+      {
+        SHOP_SECTIONS.map((section) => (
+          <a href={shopUrl({ medium: 'footer', path: section.path })} rel="noopener">
+            {section.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <nav class="foot__col" aria-label="Розділи сайту">
+      <h2 class="foot__title">Сайт</h2>
+      {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/passport/aira-classic-320">Паспорт виробу</a>
+    </nav>
+
+    <div class="foot__col">
+      <h2 class="foot__title">Зв'язок</h2>
+      <a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>
+      {
+        socials.map((item) => (
+          <a href={item.url} rel="noopener me">
+            {item.label} {item.handle}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="shell foot__legal">
+    <p>© {year} {BRAND.legalName}</p>
+    <p>Купівля, оплата і доставка відбуваються в магазині. Цей сайт нічого не продає і не збирає персональних даних.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    background: var(--surface-invert);
+    color: var(--text-on-invert);
+    padding-block: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem) 2rem;
+    margin-top: auto;
+  }
+
+  .foot__inner {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .foot__brand {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .foot__slogan {
+    font-size: var(--fs-small);
+    color: var(--text-on-invert-mute);
+    max-width: 22ch;
+  }
+
+  .foot__col {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .foot__title {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-on-invert-mute);
+    margin: 0 0 0.35rem;
+  }
+
+  .foot__col a {
+    font-size: var(--fs-small);
+    color: var(--text-on-invert);
+    text-decoration: none;
+    width: fit-content;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--t-micro) var(--ease-out);
+  }
+
+  .foot__col a:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .foot__legal {
+    margin-top: 2.75rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border-invert);
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--fs-micro);
+    color: var(--text-on-invert-mute);
+  }
+
+  .foot__legal p {
+    max-width: 60ch;
+  }
+
+  @media (min-width: 700px) {
+    .foot__inner {
+      grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+      gap: 2rem;
+    }
+
+    .foot__legal {
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: baseline;
+    }
+  }
+</style>

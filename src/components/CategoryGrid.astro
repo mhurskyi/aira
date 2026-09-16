@@ -1,0 +1,142 @@
+---
+/**
+ * The store's catalogue as large portrait tiles.
+ *
+ * The store's own homepage shows these as 120px icons six in a row; here they
+ * get the space the photography deserves. Sections come from SHOP_SECTIONS,
+ * which the build syncs off the live menu, so adding a section in Horoshop
+ * puts it here too.
+ *
+ * Photographs are the store's own, pulled into the project rather than hotlinked:
+ * the site should not go blank because Horoshop is having a moment, and Astro
+ * can only optimise files it owns. A section with no photo yet falls back to a
+ * plain tile instead of a broken image, which is what happens to any section
+ * added in Horoshop before someone drops a picture in here.
+ */
+import { Image } from 'astro:assets';
+import { SHOP_SECTIONS, shopUrl } from '../lib/site.mjs';
+
+interface Props {
+  /** UTM medium, so the catalogue block is separable in analytics. */
+  medium?: string;
+  /** How many tiles before the rest are lazy. Two rows on desktop. */
+  eagerCount?: number;
+}
+
+const { medium = 'catalog', eagerCount = 4 } = Astro.props;
+
+const photos = import.meta.glob<ImageMetadata>('../assets/categories/*.webp', {
+  eager: true,
+  import: 'default',
+});
+
+/** '/kostyumy/' → 'kostyumy', matching the file names. */
+const slugOf = (path: string) => path.replace(/^\/|\/$/g, '');
+
+const bySlug = Object.fromEntries(
+  Object.entries(photos).map(([file, image]) => [
+    file.split('/').pop()?.replace('.webp', '') ?? '',
+    image,
+  ]),
+);
+
+const tiles = SHOP_SECTIONS.map((section) => ({
+  ...section,
+  href: shopUrl({ medium, path: section.path }),
+  photo: bySlug[slugOf(section.path)],
+}));
+---
+
+<ul class="cats">
+  {
+    tiles.map((tile, index) => (
+      <li class="cat" data-reveal style={`--reveal-index:${Math.min(index, 3)}`}>
+        <a class="cat__link" href={tile.href} rel="noopener">
+          <span class="cat__frame">
+            {tile.photo ? (
+              <Image
+                src={tile.photo}
+                alt={`${tile.label} AIRA`}
+                widths={[300, 460, 700]}
+                sizes="(min-width: 1100px) 23vw, (min-width: 700px) 31vw, 46vw"
+                loading={index < eagerCount ? 'eager' : 'lazy'}
+                format="avif"
+              />
+            ) : (
+              <span class="cat__blank" aria-hidden="true" />
+            )}
+          </span>
+          <span class="cat__label">{tile.label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.6rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cat__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* 4px on media, the same shape rule the rest of the site follows. */
+  .cat__frame {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: var(--aira-cream-2);
+  }
+
+  .cat__frame :global(img),
+  .cat__blank {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .cat__label {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .cat__link:hover .cat__frame :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .cat__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--r-card);
+  }
+
+  @media (min-width: 700px) {
+    .cats {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem 1.2rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .cats {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.4rem 1.5rem;
+    }
+  }
+</style>

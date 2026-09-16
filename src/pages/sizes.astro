@@ -1,0 +1,292 @@
+---
+import Base from '../layouts/Base.astro';
+import ShopLink from '../components/ShopLink.astro';
+import page from '../content/data/sizes.json';
+import chart from '../content/data/size-chart.json';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: page.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<Base
+  title={page.seoTitle}
+  description={page.seoDescription}
+  ogImage="/og/sizes.png"
+  schema={faqSchema}
+>
+  <section class="section head">
+    <div class="shell head__inner">
+      <h1>{page.title}</h1>
+      <p class="lede">{page.lede}</p>
+      <a class="btn btn--ghost" href="/size">Або порахуйте автоматично</a>
+    </div>
+  </section>
+
+  <!-- How to measure. Numbered because it is a real timed sequence. -->
+  <section class="section section--paper">
+    <div class="shell">
+      <div class="measure__head">
+        <h2>{page.measureTitle}</h2>
+        <p class="lede">{page.measureLede}</p>
+      </div>
+
+      <ol class="measure__steps">
+        {
+          page.steps.map((step, index) => (
+            <li class="step" data-reveal style={`--reveal-index:${index}`}>
+              <p class="step__time numeral">{step.seconds}</p>
+              <h3>{step.title}</h3>
+              <p class="step__body">{step.body}</p>
+              {step.warning && <p class="step__warn">{step.warning}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell tables">
+      <h2>Таблиця замірів</h2>
+      <p class="lede">Усе в сантиметрах, зняті з готового виробу.</p>
+
+      {
+        chart.models.map((model) => (
+          <div class="tables__block">
+            <h3>{model.name}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Розмір</th>
+                    <th scope="col">Обхват грудей</th>
+                    <th scope="col">Обхват стегон</th>
+                    <th scope="col">Довжина рукава</th>
+                    <th scope="col">Крок штанини</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {model.rows.map((row) => (
+                    <tr>
+                      <th scope="row">{row.size}</th>
+                      <td>{row.chest}</td>
+                      <td>{row.hips}</td>
+                      <td>{row.sleeve}</td>
+                      <td>{row.insideLeg}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))
+      }
+
+      {
+        chart.placeholder && (
+          <p class="tables__warn" role="note">
+            Ці заміри тимчасові. Замініть їх своїми лекалами в /admin, розділ «Розмірна сітка».
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell faq">
+      <h2>Питання, які ставлять найчастіше</h2>
+
+      <div class="faq__list">
+        {
+          page.faq.map((item) => (
+            <details class="faq__item">
+              <summary>
+                <span>{item.question}</span>
+                <span class="faq__marker" aria-hidden="true" />
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      <ShopLink medium="sizes" path="/kostyumy/">До магазину</ShopLink>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    max-width: 46rem;
+  }
+
+  /* ---- measure ---- */
+
+  .measure__head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    max-width: 46rem;
+  }
+
+  .measure__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+    counter-reset: step;
+  }
+
+  .step {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .step__time {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  .step h3 {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .step__body {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  .step__warn {
+    font-size: var(--fs-small);
+    color: var(--text);
+    background: var(--accent-soft);
+    border-radius: var(--r-card);
+    padding: 0.6rem 0.8rem;
+    margin-top: 0.3rem;
+  }
+
+  @media (min-width: 780px) {
+    .measure__steps {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  /* ---- tables ---- */
+
+  .tables {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .tables__block {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .tables__block h3 {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .tables__warn {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    background: var(--accent-soft);
+    border-radius: var(--r-card);
+    padding: 0.9rem 1.1rem;
+    margin-top: 0.75rem;
+    max-width: none;
+  }
+
+  /* ---- faq ---- */
+
+  .faq {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .faq__list {
+    display: grid;
+    width: 100%;
+    max-width: 52rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--fs-lead);
+    font-weight: 600;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__marker {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    align-self: center;
+  }
+
+  .faq__marker::before,
+  .faq__marker::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 1.5px;
+    background: var(--text);
+    transition: transform var(--t-state) var(--ease-fluid);
+  }
+
+  .faq__marker::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__marker::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__item p {
+    padding-bottom: 1.2rem;
+    color: var(--text-mute);
+    max-width: 62ch;
+  }
+</style>

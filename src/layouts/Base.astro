@@ -1,0 +1,139 @@
+---
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { BRAND, SITE_URL, cleanPath } from '../lib/site.mjs';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path to the generated OG image, without the origin. */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  /** JSON-LD, serialised into a single script tag. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  wide?: boolean;
+}
+
+const {
+  title,
+  description,
+  ogImage = '/og/site.png',
+  ogType = 'website',
+  noindex = false,
+  schema,
+} = Astro.props;
+
+const canonical = new URL(cleanPath(Astro.url.pathname), SITE_URL).toString();
+const ogImageUrl = new URL(ogImage, SITE_URL).toString();
+const fullTitle = title.includes(BRAND.name) ? title : `${title} | ${BRAND.name}`;
+
+const schemaBlocks = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: BRAND.legalName,
+  alternateName: BRAND.name,
+  url: SITE_URL,
+  slogan: BRAND.slogan,
+  email: 'hello@wearaira.com',
+  sameAs: [
+    'https://www.instagram.com/weare.aira/',
+    'https://www.tiktok.com/@weare.aira',
+    'https://www.threads.net/@weare.aira',
+    'https://t.me/wearaira',
+  ],
+};
+---
+
+<!doctype html>
+<html lang="uk" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={canonical} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:site_name" content={BRAND.name} />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <meta name="theme-color" content="#f4ebda" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Font cssVariable="--font-ui" preload />
+    <Font cssVariable="--font-display" preload />
+
+    <script is:inline>
+      document.documentElement.classList.remove('no-js');
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
+    {
+      schemaBlocks.map((block) => (
+        <script type="application/ld+json" set:html={JSON.stringify(block)} />
+      ))
+    }
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // The single piece of global JS: reveal on enter. Roughly 400 bytes.
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduced || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.setAttribute('data-seen', ''));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.setAttribute('data-seen', '');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        items.forEach((el) => observer.observe(el));
+      }
+    </script>
+
+    <style is:global>
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      main {
+        flex: 1;
+      }
+    </style>
+  </body>
+</html>

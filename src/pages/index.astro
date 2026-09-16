@@ -1,0 +1,915 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import ShopLink from '../components/ShopLink.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
+import CareIcon from '../components/CareIcon.astro';
+import home from '../content/data/home.json';
+import layersData from '../content/data/layers.json';
+// The hero was a stock landscape. This is the store's own photograph of the
+// product the headline is about, and it is portrait, which the layout wants.
+import heroImage from '../assets/categories/kostiumy-casual.webp';
+import layersImage from '../assets/placeholders/layers.jpg';
+
+import { CONTACTS } from '../lib/site.mjs';
+
+// The about collage uses the store's own photography rather than placeholders,
+// because these two are the products the block is actually talking about.
+import aboutTall from '../assets/categories/kostyumy.webp';
+import aboutShort from '../assets/categories/termobilyzna.webp';
+
+// Six frames standing in for the feed. Deliberately not an Instagram embed:
+// that is a third-party script, a consent banner and a chunk of the budget,
+// for pictures we already have.
+import shotA from '../assets/categories/verkh.webp';
+import shotB from '../assets/categories/shtany.webp';
+import shotC from '../assets/categories/lonhslivy.webp';
+import shotD from '../assets/categories/kostiumy-casual.webp';
+import shotE from '../assets/categories/shubky-ta-teddi.webp';
+import shotF from '../assets/categories/termobilyzna.webp';
+const socialShots = [shotA, shotB, shotC, shotD, shotE, shotF];
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.episode - a.data.episode)
+  .slice(0, 3);
+
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 6);
+
+// One sample band so the teaser shows the real output shape, not a mock.
+const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersData.bands[0];
+---
+
+<Base
+  title={home.seoTitle}
+  description={home.seoDescription}
+  ogImage="/og/index.png"
+>
+  <!-- 1. Hero. Asymmetric split, four text elements, one CTA. -->
+  <section class="hero">
+    <div class="shell hero__grid">
+      <div class="hero__copy">
+        <div class="hero__mark"><Logo size="xl" eager /></div>
+        <h1>{home.hero.headline}</h1>
+        <p class="hero__sub">{home.hero.subtext}</p>
+        <ShopLink medium="hero" campaign="homepage">{home.hero.ctaLabel}</ShopLink>
+      </div>
+
+      <div class="hero__media">
+        <Image
+          src={heroImage}
+          alt={home.hero.imageAlt}
+          widths={[600, 900, 1200]}
+          sizes="(min-width: 900px) 44vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          format="avif"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Promises. Asymmetric band, the first claim carries more weight. -->
+  <section class="section promises" aria-label="Що ми обіцяємо">
+    <div class="shell promises__grid">
+      {
+        home.promises.map((promise, index) => (
+          <article class="promise" data-reveal style={`--reveal-index:${index}`}>
+            <p class="promise__figure numeral">{promise.figure}</p>
+            <h2 class="promise__title">{promise.title}</h2>
+            <p class="promise__body">{promise.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 3. Catalogue. The store shows these as 120px icons; here they get room. -->
+  <section class="section section--paper catalog">
+    <div class="shell">
+      <header class="band__head" data-reveal>
+        <p class="eyebrow">{home.catalog.eyebrow}</p>
+        <h2>{home.catalog.title}</h2>
+        <p class="lede">{home.catalog.body}</p>
+      </header>
+
+      <CategoryGrid medium="home-catalog" />
+    </div>
+  </section>
+
+  <!-- 4. About. Two photographs offset against the text, not beside it. -->
+  <section class="section about">
+    <div class="shell about__grid">
+      <div class="about__copy" data-reveal>
+        <p class="eyebrow">{home.about.eyebrow}</p>
+        <h2>{home.about.title}</h2>
+        {home.about.body.map((paragraph) => <p class="about__p">{paragraph}</p>)}
+        <a class="btn btn--ghost" href="/sizes">{home.about.ctaLabel}</a>
+      </div>
+
+      <div class="about__media" data-reveal style="--reveal-index:1">
+        <figure class="about__shot about__shot--tall">
+          <Image
+            src={aboutTall}
+            alt="Спортивний костюм AIRA"
+            widths={[320, 520, 760]}
+            sizes="(min-width: 900px) 26vw, 52vw"
+            loading="lazy"
+            format="avif"
+          />
+        </figure>
+        <figure class="about__shot about__shot--short">
+          <Image
+            src={aboutShort}
+            alt="Термобілизна AIRA"
+            widths={[260, 420, 600]}
+            sizes="(min-width: 900px) 20vw, 42vw"
+            loading="lazy"
+            format="avif"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Size. Full-width paper band with the real result chip. -->
+  <section class="section section--paper size-band">
+    <div class="shell size-band__grid">
+      <div class="size-band__copy" data-reveal>
+        <h2>{home.size.title}</h2>
+        <p class="lede">{home.size.body}</p>
+        <a class="btn btn--primary" href="/size">
+          <span class="btn__dot" aria-hidden="true"></span>
+          {home.size.ctaLabel}
+        </a>
+      </div>
+
+      <figure class="size-band__demo" data-reveal style="--reveal-index:1">
+        <figcaption>Приклад результату</figcaption>
+        <p class="size-band__result numeral">M</p>
+        <dl class="size-band__meta">
+          <div><dt>Груди</dt><dd>93 см</dd></div>
+          <div><dt>Стегна</dt><dd>99 см</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Care. The five symbols printed on the label, spelled out. -->
+  <section class="section care">
+    <div class="shell">
+      <header class="band__head" data-reveal>
+        <p class="eyebrow">{home.care.eyebrow}</p>
+        <h2>{home.care.title}</h2>
+        <p class="lede">{home.care.body}</p>
+      </header>
+
+      <ul class="care__row">
+        {
+          home.care.items.map((item, index) => (
+            <li class="care__item" data-reveal style={`--reveal-index:${Math.min(index, 3)}`}>
+              <CareIcon symbol={item.symbol} />
+              <span>{item.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Layers. Split with a real image and the actual band data. -->
+  <section class="section layers">
+    <div class="shell layers__grid">
+      <div class="layers__media" data-reveal>
+        <Image
+          src={layersImage}
+          alt="Три шари одягу AIRA взимку"
+          widths={[500, 800, 1100]}
+          sizes="(min-width: 900px) 46vw, 100vw"
+          loading="lazy"
+          format="avif"
+        />
+      </div>
+
+      <div class="layers__copy" data-reveal style="--reveal-index:1">
+        <p class="eyebrow">{home.layers.eyebrow}</p>
+        <h2>{home.layers.title}</h2>
+        <p class="lede">{home.layers.body}</p>
+
+        <ol class="layers__list">
+          <li>
+            <span class="layers__slot">{sampleBand.base.label}</span>
+            <span class="layers__value">{sampleBand.base.value}</span>
+            <span class="layers__detail">{sampleBand.base.detail}</span>
+          </li>
+          <li>
+            <span class="layers__slot">{sampleBand.mid.label}</span>
+            <span class="layers__value">{sampleBand.mid.value}</span>
+            <span class="layers__detail">{sampleBand.mid.detail}</span>
+          </li>
+          <li>
+            <span class="layers__slot">{sampleBand.outer.label}</span>
+            <span class="layers__value">{sampleBand.outer.value}</span>
+            <span class="layers__detail">{sampleBand.outer.detail}</span>
+          </li>
+        </ol>
+
+        <a class="btn btn--ghost" href="/layers">{home.layers.ctaLabel}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Passport. The one block that explains what the QR on the label does. -->
+  <section class="section section--paper passport">
+    <div class="shell passport__grid">
+      <div data-reveal>
+        <p class="eyebrow">{home.passport.eyebrow}</p>
+        <h2>{home.passport.title}</h2>
+        <p class="lede">{home.passport.body}</p>
+        <a class="btn btn--primary" href="/passport/aira-classic-320">
+          <span class="btn__dot" aria-hidden="true"></span>
+          {home.passport.ctaLabel}
+        </a>
+      </div>
+
+      <!-- Not a real QR: a label-sized card standing in for the tag itself. -->
+      <div class="passport__tag" data-reveal style="--reveal-index:1" aria-hidden="true">
+        <span class="passport__tag-brand">AIRA</span>
+        <span class="passport__tag-grid">
+          {Array.from({ length: 36 }, (_, i) => <i data-on={(i * 7) % 5 < 2 ? '' : undefined} />)}
+        </span>
+        <span class="passport__tag-code">aira-classic-320</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Blog. Editorial bento, exactly three cells for three posts. -->
+  {
+    posts.length > 0 && (
+      <section class="section section--tint journal">
+        <div class="shell">
+          <div class="journal__head">
+            <h2>{home.blog.title}</h2>
+            <p class="lede">{home.blog.body}</p>
+            <a class="btn btn--ghost btn--small" href="/blog">Усі серії</a>
+          </div>
+
+          <!-- Cell count follows post count exactly. Three posts get the
+               lead-plus-two composition, fewer collapse to equal columns. -->
+          <div class:list={['journal__grid', `journal__grid--${posts.length}`]}>
+            {
+              posts.map((post, index) => (
+                <a
+                  class:list={['post', index === 0 && posts.length === 3 && 'post--lead']}
+                  href={`/blog/${post.id}`}
+                  data-reveal
+                  style={`--reveal-index:${index}`}
+                >
+                  {post.data.cover && (
+                    <img
+                      class="post__img"
+                      src={post.data.cover}
+                      alt={post.data.coverAlt}
+                      width="1400"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div class="post__body">
+                    <p class="post__ep numeral">Серія {post.data.episode} / 15</p>
+                    <h3>{post.data.title}</h3>
+                    <p class="post__excerpt">{post.data.excerpt}</p>
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 10. Reviews. Horizontal scroll rail, a layout family used nowhere else. -->
+  {
+    reviews.length > 0 && (
+      <section class="section voices">
+        <div class="shell voices__head">
+          <div>
+            <h2>{home.reviews.title}</h2>
+            <p class="lede">{home.reviews.body}</p>
+          </div>
+          <a class="btn btn--ghost btn--small" href="/reviews">
+            {home.reviews.ctaLabel}
+          </a>
+        </div>
+
+        <div class="voices__rail" role="region" aria-label="Відгуки покупців" tabindex="0">
+          <div class="voices__track">
+            {reviews.map((review) => (
+              <ReviewCard review={review.data} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 11. Instagram. A closing handoff, not an embed: no third-party script. -->
+  <section class="section section--tint social">
+    <div class="shell social__grid">
+      <div data-reveal>
+        <p class="eyebrow">{home.instagram.eyebrow}</p>
+        <h2>{home.instagram.title}</h2>
+        <p class="lede">{home.instagram.body}</p>
+        <a
+          class="btn btn--primary"
+          href={CONTACTS.instagram.url}
+          rel="noopener"
+          target="_blank"
+        >
+          <span class="btn__dot" aria-hidden="true"></span>
+          {home.instagram.ctaLabel}
+        </a>
+        <p class="social__handle">{CONTACTS.instagram.handle}</p>
+      </div>
+
+      <ul class="social__wall" data-reveal style="--reveal-index:1">
+        {
+          socialShots.map((shot) => (
+            <li>
+              <Image
+                src={shot}
+                alt=""
+                widths={[200, 320, 460]}
+                sizes="(min-width: 900px) 15vw, 30vw"
+                loading="lazy"
+                format="avif"
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ------------------------------------------------------------ 1. hero */
+
+  .hero {
+    padding-block: clamp(2rem, 1rem + 4vw, 4rem) 0;
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: clamp(2rem, 1rem + 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .hero__copy {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+  }
+
+  .hero__mark {
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+
+  .hero h1 {
+    font-size: var(--fs-display);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.7rem;
+  }
+
+  .hero__sub {
+    font-size: var(--fs-lead);
+    color: var(--text-mute);
+    max-width: 26ch;
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  }
+
+  .hero__media img {
+    width: 100%;
+    border-radius: var(--r-card);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      padding-block: 3.5rem 1rem;
+    }
+
+    /* Golden-ratio-ish split rather than 50/50. */
+    .hero__grid {
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: clamp(2.5rem, 1rem + 5vw, 5rem);
+      min-height: min(72dvh, 640px);
+    }
+
+    .hero__media img {
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  /* -------------------------------------------------------- 2. promises */
+
+  .promises__grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .promise {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .promise__figure {
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    color: var(--accent-ink);
+    letter-spacing: 0.02em;
+  }
+
+  .promise__title {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .promise__body {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    max-width: 34ch;
+  }
+
+  @media (min-width: 800px) {
+    .promises__grid {
+      /* Deliberately uneven: the sizing claim is the one that matters most. */
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: clamp(1.5rem, 0.5rem + 3vw, 3rem);
+    }
+  }
+
+  /* ------------------------------------------------------------ 3. size */
+
+  .size-band__grid {
+    display: grid;
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  .size-band__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .size-band__demo {
+    margin: 0;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .size-band__demo figcaption {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+
+  .size-band__result {
+    font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem);
+    letter-spacing: -0.02em;
+  }
+
+  .size-band__result span {
+    font-size: 0.4em;
+    color: var(--text-mute);
+    letter-spacing: 0;
+  }
+
+  .size-band__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
+    margin: 0;
+    width: 100%;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .size-band__meta div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .size-band__meta dt {
+    font-size: var(--fs-micro);
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .size-band__meta dd {
+    margin: 0;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 800px) {
+    .size-band__grid {
+      grid-template-columns: 1fr 0.75fr;
+      gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    }
+  }
+
+  /* ---------------------------------------------------------- 4. layers */
+
+  .layers__grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .layers__media img {
+    width: 100%;
+    border-radius: var(--r-card);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .layers__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .layers__list {
+    list-style: none;
+    margin: 0.4rem 0 0.6rem;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    width: 100%;
+    max-width: 30rem;
+    counter-reset: layer;
+  }
+
+  .layers__list li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.2rem 1rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .layers__list li:last-child {
+    border-bottom: 0;
+  }
+
+  .layers__slot {
+    grid-row: span 2;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+    padding-top: 0.2rem;
+  }
+
+  .layers__value {
+    font-weight: 600;
+  }
+
+  .layers__detail {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  @media (min-width: 900px) {
+    .layers__grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    }
+  }
+
+  /* --------------------------------------------------------- 5. journal */
+
+  .journal__head {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    margin-bottom: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+  }
+
+  .journal__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .post {
+    display: grid;
+    align-content: start;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    overflow: hidden;
+    text-decoration: none;
+    transition:
+      transform var(--t-state) var(--ease-fluid),
+      box-shadow var(--t-state) var(--ease-out);
+  }
+
+  .post:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .post__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .post__body {
+    display: grid;
+    gap: 0.55rem;
+    padding: clamp(1.1rem, 0.9rem + 1vw, 1.75rem);
+  }
+
+  .post__ep {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  .post__excerpt {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  @media (min-width: 800px) {
+    .journal__grid {
+      gap: 1.5rem;
+    }
+
+    .journal__grid--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .journal__grid--3 {
+      grid-template-columns: 1.35fr 1fr;
+      grid-template-rows: auto auto;
+    }
+
+    .post--lead {
+      grid-row: span 2;
+    }
+
+    .post--lead h3 {
+      font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    }
+
+    /* In the lead-plus-two composition the two stacked cards drop their
+       image, so the lead keeps the visual weight. */
+    .journal__grid--3 .post:not(.post--lead) .post__img {
+      display: none;
+    }
+  }
+
+  /* ---------------------------------------------------------- 6. voices */
+
+  .voices__head {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .voices__rail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 1rem;
+  }
+
+  .voices__track {
+    display: flex;
+    gap: 1rem;
+    padding-inline: var(--gutter);
+    width: max-content;
+  }
+
+  @media (min-width: 800px) {
+    .voices__head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 2rem;
+      max-width: var(--page-max);
+    }
+  }
+
+  /* ------------------------------------------- shared band heading */
+
+  .band__head {
+    margin-bottom: 2.4rem;
+    max-width: 52ch;
+  }
+
+  .band__head h2 {
+    margin: 0 0 0.6rem;
+  }
+
+  /* ------------------------------------------------------- 4. about */
+
+  .about__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .about__p {
+    color: var(--text-mute);
+    max-width: 52ch;
+    margin: 0 0 1rem;
+  }
+
+  .about__copy .btn {
+    margin-top: 0.8rem;
+  }
+
+  /* Two frames offset against each other, so the pair reads as one picture
+     rather than two thumbnails in a row. */
+  .about__media {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+    gap: 0.9rem;
+  }
+
+  .about__shot {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: var(--aira-cream-2);
+  }
+
+  .about__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about__shot--tall :global(img) {
+    aspect-ratio: 3 / 4;
+  }
+
+  .about__shot--short {
+    margin-top: 2.6rem;
+  }
+
+  .about__shot--short :global(img) {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* -------------------------------------------------------- 6. care */
+
+  .care__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1.6rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .care__item {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  /* ---------------------------------------------------- 8. passport */
+
+  .passport__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  /* A label-sized card. The squares are decorative, not a scannable code —
+     printing a fake QR that leads nowhere would be worse than not having one. */
+  .passport__tag {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    width: min(15rem, 70%);
+    padding: 1.4rem 1.2rem;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .passport__tag-brand {
+    font-family: var(--ff-display);
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+  }
+
+  .passport__tag-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .passport__tag-grid i {
+    background: var(--aira-cream-2);
+    border-radius: 1px;
+  }
+
+  .passport__tag-grid i[data-on] {
+    background: var(--aira-ink);
+  }
+
+  .passport__tag-code {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  /* ------------------------------------------------------ 11. social */
+
+  .social__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .social__handle {
+    margin: 1rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+
+  .social__wall {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .social__wall :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--r-card);
+  }
+
+  @media (min-width: 900px) {
+    .about__grid,
+    .passport__grid,
+    .social__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .about__grid {
+      grid-template-columns: 1fr 1.05fr;
+      align-items: center;
+    }
+
+    .passport__tag {
+      justify-self: center;
+    }
+  }
+</style>

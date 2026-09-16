@@ -1,0 +1,518 @@
+---
+import Logo from './Logo.astro';
+import { NAV, SHOP_SECTIONS, SHOP_URL, CONTACTS, shopUrl, cleanPath } from '../lib/site.mjs';
+
+import IconInstagram from '@tabler/icons/outline/brand-instagram.svg';
+import IconTiktok from '@tabler/icons/outline/brand-tiktok.svg';
+import IconThreads from '@tabler/icons/outline/brand-threads.svg';
+import IconTelegram from '@tabler/icons/outline/brand-telegram.svg';
+import IconMail from '@tabler/icons/outline/mail.svg';
+import IconSearch from '@tabler/icons/outline/search.svg';
+import IconChevron from '@tabler/icons/outline/chevron-down.svg';
+import IconBag from '@tabler/icons/outline/shopping-bag.svg';
+
+/**
+ * Built to sit next to the Horoshop store without a seam. The measurements are
+ * taken off the live store rather than eyeballed: two tiers, the upper one
+ * #ede2ce at 80px, the sand strip #d9caad at 40px, 14px nav, and a 200x32
+ * search field at 4px radius on the right.
+ *
+ * Two honest departures. The store prints placeholder phone numbers, so the
+ * strip carries the contacts that actually exist. And the search posts to the
+ * store's own search endpoint, because this site has nothing to search: type a
+ * query here and you land on the store's results.
+ */
+
+const path = cleanPath(Astro.url.pathname);
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+
+const socials = [
+  { label: 'Instagram', url: CONTACTS.instagram.url, Icon: IconInstagram },
+  { label: 'TikTok', url: CONTACTS.tiktok.url, Icon: IconTiktok },
+  { label: 'Threads', url: CONTACTS.threads.url, Icon: IconThreads },
+  { label: 'Telegram', url: CONTACTS.telegram.url, Icon: IconTelegram },
+];
+---
+
+<header class="head">
+  <!-- ================= upper tier ================= -->
+  <div class="head__top">
+    <div class="head__row head__top-inner">
+      <div class="head__logo"><Logo href="/" size="head" eager /></div>
+
+      <nav class="head__nav" aria-label="Основне меню">
+        <details class="head__cat">
+          <summary>
+            Каталог
+            <IconChevron width="14" height="14" stroke-width="2" aria-hidden="true" />
+          </summary>
+          <div class="head__cat-menu">
+            {
+              SHOP_SECTIONS.map((section) => (
+                <a href={shopUrl({ medium: 'header-catalog', path: section.path })} rel="noopener">
+                  {section.label}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+
+        {
+          NAV.map((item) => (
+            <a
+              href={item.href}
+              class="head__link"
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Searches the store, because there is nothing to search here. -->
+      <form
+        class="head__search"
+        action={`${SHOP_URL}/katalog/search/`}
+        method="get"
+        role="search"
+      >
+        <label class="visually-hidden" for="shop-q">Пошук товарів у магазині</label>
+        <input id="shop-q" type="search" name="q" placeholder="пошук товарів" autocomplete="off" />
+        <input type="hidden" name="utm_source" value="site" />
+        <input type="hidden" name="utm_medium" value="header-search" />
+        <button type="submit" aria-label="Знайти">
+          <IconSearch width="17" height="17" stroke-width="1.7" aria-hidden="true" />
+        </button>
+      </form>
+
+      <details class="head__mobile">
+        <summary aria-label="Меню"><span class="head__burger" aria-hidden="true"></span></summary>
+        <div class="head__drawer">
+          {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+          <span class="head__drawer-sep">Магазин</span>
+          {
+            SHOP_SECTIONS.map((section) => (
+              <a href={shopUrl({ medium: 'header-mobile', path: section.path })} rel="noopener">
+                {section.label}
+              </a>
+            ))
+          }
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ================= sand strip ================= -->
+  <div class="head__strip">
+    <div class="head__row head__strip-inner">
+      <a class="head__contact" href={`mailto:${CONTACTS.email}`}>
+        <IconMail width="16" height="16" stroke-width="1.6" aria-hidden="true" />
+        {CONTACTS.email}
+      </a>
+      <a class="head__contact" href={CONTACTS.telegram.url} rel="noopener">
+        <IconTelegram width="16" height="16" stroke-width="1.6" aria-hidden="true" />
+        {CONTACTS.telegram.handle}
+      </a>
+
+      <div class="head__social">
+        {
+          socials.map(({ label, url, Icon }) => (
+            <a href={url} rel="noopener me" title={label} aria-label={label}>
+              <Icon width="18" height="18" stroke-width="1.6" aria-hidden="true" />
+            </a>
+          ))
+        }
+      </div>
+
+      <a class="head__shop" href={shopUrl({ medium: 'header-strip' })} rel="noopener">
+        <IconBag width="16" height="16" stroke-width="1.6" aria-hidden="true" />
+        Магазин
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Measured off the store: 80px upper tier, 40px strip, 120px in total. */
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .head__top {
+    background: var(--aira-cream-top);
+  }
+
+  /* The store's header column is max-width 1440 plus 30px of padding, centred.
+     Below about 1500px that reads as full width at a 30px inset, which is why
+     measuring at 1456 alone made it look edge-to-edge; above that it stops
+     growing and the whole header pulls into the middle of the window. */
+  .head__row {
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .head__top-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 62px;
+  }
+
+  /* The store's logo is a 200px image with a lot of air inside it, and that
+     air is what puts the menu where it sits. Reproduce the slot, not just the
+     mark, or the two headers line up differently at the same width.
+     A wrapper, not a class on <Logo>: scoped styles do not reach the root
+     element of a child component. */
+  .head__logo {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ---- nav ---- */
+
+  .head__nav {
+    display: none;
+    align-items: center;
+    /* 16px between items and 14px type, both measured off the store. */
+    gap: 1rem;
+    white-space: nowrap;
+    margin-right: auto;
+  }
+
+  .head__link,
+  .head__cat > summary {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    text-decoration: none;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid transparent;
+    transition:
+      color var(--t-micro) var(--ease-out),
+      border-color var(--t-micro) var(--ease-out);
+  }
+
+  .head__link:hover,
+  .head__cat > summary:hover {
+    color: var(--accent-ink);
+  }
+
+  .head__link[aria-current='page'] {
+    border-bottom-color: var(--accent);
+  }
+
+  /* ---- catalogue dropdown, no JS ---- */
+
+  .head__cat {
+    position: relative;
+  }
+
+  .head__cat > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .head__cat > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .head__cat[open] > summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .head__cat > summary :global(svg) {
+    transition: transform var(--t-state) var(--ease-out);
+  }
+
+  /*
+     Two columns filled top to bottom, four rows deep, then across. That is
+     exactly how the store's own dropdown lays out its seven sections, and the
+     20px padding, 20px gap and 14px type are measured from it. It has no
+     dividers between items, so neither do we.
+
+     The row count is fixed rather than derived: at seven sections it gives the
+     store's 4 + 3 split. An eighth section would balance to 4 + 4 on its own;
+     a ninth needs this number raised.
+  */
+  .head__cat-menu {
+    position: absolute;
+    left: -0.9rem;
+    top: calc(100% + 0.7rem);
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    gap: 1.25rem 2.5rem;
+    padding: 1.25rem;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-lift);
+    z-index: 2;
+  }
+
+  .head__cat-menu a {
+    /* 14px, same as the store's items and as .head__link beside them. */
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--t-state) var(--ease-out);
+  }
+
+  .head__cat-menu a:hover {
+    color: var(--accent-ink);
+  }
+
+  /* ---- search, 200 x 32 at 4px like the store ---- */
+
+  .head__search {
+    display: none;
+    position: relative;
+    flex: none;
+  }
+
+  .head__search input {
+    width: 200px;
+    height: 32px;
+    padding: 0 2rem 0 0.8rem;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--r-card);
+    font-size: var(--fs-small);
+    color: var(--text);
+    transition: border-color var(--t-state) var(--ease-out);
+  }
+
+  .head__search input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .head__search input:hover,
+  .head__search input:focus {
+    border-color: var(--border);
+  }
+
+  .head__search button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 32px;
+    width: 32px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  /* ---- sand strip ---- */
+
+  /* No border: the store separates the strip by colour alone, and a hairline
+     here makes the strip 41px against the store's 40. */
+  .head__strip {
+    background: var(--aira-sand);
+  }
+
+  .head__strip-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 40px;
+  }
+
+  .head__contact {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--fs-small);
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .head__contact:hover {
+    color: var(--accent-ink);
+  }
+
+  .head__social {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .head__social a {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--text);
+    transition: opacity var(--t-micro) var(--ease-out);
+  }
+
+  .head__social a:hover {
+    opacity: 0.6;
+  }
+
+  .head__shop {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .head__shop:hover {
+    color: var(--accent-ink);
+  }
+
+  /* ---- mobile menu ---- */
+
+  .head__mobile {
+    position: relative;
+    margin-left: auto;
+  }
+
+  .head__mobile summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+  }
+
+  .head__mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .head__burger,
+  .head__burger::before,
+  .head__burger::after {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: var(--text);
+    transition: transform var(--t-state) var(--ease-fluid);
+  }
+
+  .head__burger {
+    position: relative;
+  }
+
+  .head__burger::before,
+  .head__burger::after {
+    content: '';
+    position: absolute;
+  }
+
+  .head__burger::before {
+    transform: translateY(-6px);
+  }
+
+  .head__burger::after {
+    transform: translateY(6px);
+  }
+
+  .head__mobile[open] .head__burger {
+    background: transparent;
+  }
+
+  .head__mobile[open] .head__burger::before {
+    transform: rotate(45deg);
+  }
+
+  .head__mobile[open] .head__burger::after {
+    transform: rotate(-45deg);
+  }
+
+  /*
+     Twelve links now: five site pages plus seven store sections. That is taller
+     than a short phone in landscape or an iPhone SE, so the drawer scrolls
+     rather than clipping — without this the last section is unreachable.
+     `dvh` keeps it honest while the mobile browser bar shows and hides.
+  */
+  .head__drawer {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    display: grid;
+    min-width: 13rem;
+    /* 62px is the mobile top tier this drawer hangs from, plus breathing room. */
+    max-height: calc(100dvh - 62px - 1.5rem);
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-lift);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .head__drawer a {
+    padding: 0.8rem 1.1rem;
+    font-size: var(--fs-body);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .head__drawer a:last-child {
+    border-bottom: 0;
+  }
+
+  .head__drawer a:hover {
+    background: var(--surface-2);
+  }
+
+  .head__drawer-sep {
+    padding: 0.6rem 1.1rem 0.35rem;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  /* ---- from tablet up the store layout appears in full ---- */
+
+  @media (min-width: 900px) {
+    .head__top-inner {
+      min-height: 80px;
+      gap: 2rem;
+    }
+
+    .head__row {
+      padding-inline: 30px;
+    }
+
+    .head__logo {
+      width: 200px;
+    }
+
+    .head__nav,
+    .head__search,
+    .head__contact {
+      display: inline-flex;
+    }
+
+    .head__mobile {
+      display: none;
+    }
+
+    .head__social {
+      margin-left: 0.5rem;
+    }
+  }
+</style>

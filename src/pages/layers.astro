@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import LayerSlider from '../components/LayerSlider.astro';
+import layers from '../content/data/layers.json';
+
+const title = 'AIRA LAYERS. Калькулятор шарів';
+const description =
+  'Пересуньте температуру від +10 до -20 і подивіться, який перший шар, костюм і куртка потрібні саме сьогодні.';
+---
+
+<Base title={title} description={description} ogImage="/og/layers.png">
+  <section class="section head">
+    <div class="shell head__inner">
+      <p class="eyebrow">AIRA LAYERS</p>
+      <h1>Скільки шарів вам треба сьогодні</h1>
+      <p class="lede">
+        Перший шар відводить вологу, костюм тримає тепло, куртка ловить вітер. Кожен шар робить одну
+        роботу, тому їх не треба чотири.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="shell">
+      <LayerSlider />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell all">
+      <h2>Усі діапазони одразу</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Температура</th>
+              <th scope="col">Перший шар</th>
+              <th scope="col">Костюм</th>
+              <th scope="col">Куртка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              [...layers.bands]
+                .sort((a, b) => b.to - a.to)
+                .map((band) => (
+                  <tr>
+                    <th scope="row">
+                      {band.from > 0 ? `+${band.from}` : band.from} до{' '}
+                      {band.to > 0 ? `+${band.to}` : band.to}
+                    </th>
+                    <td>{band.base.value}</td>
+                    <td>{band.mid.value}</td>
+                    <td>{band.outer.value}</td>
+                  </tr>
+                ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="all__note">
+        Цифри розраховані на спокійну ходьбу в місті. Якщо ви стоїте на місці або їдете на велосипеді,
+        зміщуйте оцінку на один діапазон униз.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 46rem;
+  }
+
+  .all {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .all__note {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+</style>

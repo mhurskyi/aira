@@ -1,0 +1,37 @@
+---
+import { shopUrl } from '../lib/site.mjs';
+
+/**
+ * The only way this site links to the store. Keeping it in one component means
+ * the UTM shape is identical everywhere and the domain moves in one edit.
+ */
+interface Props {
+  /** utm_medium. Name it after the section the link sits in. */
+  medium: string;
+  /** Path inside the store, for example /termobilyzna/ */
+  path?: string;
+  campaign?: string;
+  variant?: 'primary' | 'ghost' | 'small';
+  dot?: boolean;
+  class?: string;
+}
+
+const {
+  medium,
+  path = '/',
+  campaign,
+  variant = 'primary',
+  dot = true,
+  class: className = '',
+} = Astro.props;
+
+const href = shopUrl({ medium, path, campaign });
+const classes = ['btn', `btn--${variant === 'small' ? 'ghost btn--small' : variant}`, className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<a class={classes} href={href} rel="noopener">
+  {dot && variant !== 'small' && <span class="btn__dot" aria-hidden="true"></span>}
+  <slot />
+</a>

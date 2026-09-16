@@ -1,0 +1,321 @@
+---
+import chart from '../content/data/size-chart.json';
+import { shopUrl } from '../lib/site.mjs';
+import { LIMITS } from '../lib/sizing.mjs';
+
+const shopHref = shopUrl({ medium: 'size-calculator', path: '/kostyumy/' });
+
+const fields = [
+  {
+    id: 'chest',
+    label: 'Обхват грудей',
+    hint: 'По найвиступніших точках, стрічка горизонтально',
+    ...LIMITS.chest,
+  },
+  {
+    id: 'hips',
+    label: 'Обхват стегон',
+    hint: 'По найширшій частині, приблизно 20 см нижче талії',
+    ...LIMITS.hips,
+  },
+];
+---
+
+<div class="calc">
+  <form class="calc__form" id="size-form" novalidate>
+    <div class="calc__fields">
+      {
+        fields.map((field) => (
+          <div class="field">
+            <label class="field__label" for={`f-${field.id}`}>
+              {field.label}, см
+            </label>
+            <input
+              class="input"
+              id={`f-${field.id}`}
+              name={field.id}
+              type="number"
+              inputmode="numeric"
+              min={field.min}
+              max={field.max}
+              step="1"
+              autocomplete="off"
+              aria-describedby={`h-${field.id} e-${field.id}`}
+            />
+            <p class="field__hint" id={`h-${field.id}`}>
+              {field.hint}
+            </p>
+            <p class="field__error" id={`e-${field.id}`} data-error={field.id} role="alert" />
+          </div>
+        ))
+      }
+    </div>
+
+    <button class="btn btn--primary" type="submit">
+      <span class="btn__dot" aria-hidden="true"></span>
+      Порахувати розмір
+    </button>
+  </form>
+
+  <!-- Empty state. Replaced by the result once the form is submitted. -->
+  <div class="calc__panel" id="calc-empty">
+    <p class="calc__empty-title">Два виміри і ви знаєте розмір</p>
+    <p class="calc__empty-body">
+      Порахуємо у вашому браузері. Ці цифри нікуди не надсилаються і ніде не зберігаються.
+    </p>
+  </div>
+
+  <output class="calc__panel calc__result" id="calc-result" for="size-form" hidden>
+    <p class="calc__label">Ваш розмір</p>
+    <p class="calc__size numeral" data-slot="label"></p>
+
+    <dl class="calc__meta">
+      <div>
+        <dt>За грудьми</dt>
+        <dd data-slot="chest"></dd>
+      </div>
+      <div>
+        <dt>За стегнами</dt>
+        <dd data-slot="hips"></dd>
+      </div>
+    </dl>
+
+    <ul class="calc__notes" data-slot="notes"></ul>
+
+    <a class="btn btn--primary calc__cta" href={shopHref} rel="noopener" data-slot="cta">
+      <span class="btn__dot" aria-hidden="true"></span>
+      <span data-slot="cta-label">Обрати в магазині</span>
+    </a>
+  </output>
+
+  {
+    chart.placeholder && (
+      <p class="calc__warn" role="note">
+        Таблиця обхватів поки тимчасова. Замініть її своїми лекалами в /admin, розділ «Розмірна
+        сітка», і калькулятор одразу почне рахувати правильно.
+      </p>
+    )
+  }
+</div>
+
+<script type="application/json" id="size-chart" set:html={JSON.stringify(chart)} />
+
+<script>
+  import { calculateSize, validate } from '../lib/sizing.mjs';
+
+  const form = document.getElementById('size-form') as HTMLFormElement | null;
+  const result = document.getElementById('calc-result');
+  const empty = document.getElementById('calc-empty');
+  const chartEl = document.getElementById('size-chart');
+
+  if (form && result && empty && chartEl) {
+    const chart = JSON.parse(chartEl.textContent || '{}');
+    const slot = (name: string) => result.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
+        el.textContent = '';
+      });
+      form.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+        input.removeAttribute('aria-invalid');
+      });
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const data = new FormData(form);
+      const check = validate({
+        chest: data.get('chest'),
+        hips: data.get('hips'),
+      });
+
+      if (!check.ok) {
+        for (const [key, message] of Object.entries(check.errors)) {
+          const target = form.querySelector<HTMLElement>(`[data-error="${key}"]`);
+          if (target) target.textContent = message;
+          form.querySelector<HTMLInputElement>(`[name="${key}"]`)?.setAttribute('aria-invalid', 'true');
+        }
+        const firstBadKey = Object.keys(check.errors)[0];
+        form.querySelector<HTMLInputElement>(`[name="${firstBadKey}"]`)?.focus();
+        result.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+
+      const outcome = calculateSize(check.value, chart);
+
+      const labelSlot = slot('label');
+      if (labelSlot) labelSlot.textContent = outcome.label;
+
+      const chestSlot = slot('chest');
+      if (chestSlot) chestSlot.textContent = outcome.chestSize;
+
+      const hipsSlot = slot('hips');
+      if (hipsSlot) hipsSlot.textContent = outcome.hipsSize;
+
+      const notesSlot = slot('notes');
+      if (notesSlot) {
+        notesSlot.replaceChildren(
+          ...outcome.notes.map((note: string) => {
+            const li = document.createElement('li');
+            li.textContent = note;
+            return li;
+          }),
+        );
+        notesSlot.hidden = outcome.notes.length === 0;
+      }
+
+      const ctaLabel = slot('cta-label');
+      if (ctaLabel) ctaLabel.textContent = `Обрати ${outcome.label} в магазині`;
+
+      empty.hidden = true;
+      result.hidden = false;
+    });
+
+    // Typing again clears the stale error under that one field only.
+    form.addEventListener('input', (event) => {
+      const target = event.target as HTMLInputElement;
+      if (!target.name) return;
+      const errorEl = form.querySelector<HTMLElement>(`[data-error="${target.name}"]`);
+      if (errorEl) errorEl.textContent = '';
+      target.removeAttribute('aria-invalid');
+    });
+  }
+</script>
+
+<style>
+  .calc {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .calc__form {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .calc__fields {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+  }
+
+  .calc__panel {
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    align-content: start;
+  }
+
+  .calc__empty-title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem);
+    font-weight: 700;
+  }
+
+  .calc__empty-body {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  .calc__label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+
+  .calc__size {
+    font-size: clamp(2.75rem, 2rem + 3.5vw, 4.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .calc__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin: 0;
+    width: 100%;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .calc__meta div {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .calc__meta dt {
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .calc__meta dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc__notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .calc__notes li {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    padding-left: 1rem;
+    position: relative;
+    max-width: 42ch;
+  }
+
+  .calc__notes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .calc__cta {
+    margin-top: 0.25rem;
+  }
+
+  .calc__warn {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    background: var(--accent-soft);
+    border-radius: var(--r-card);
+    padding: 0.9rem 1.1rem;
+    max-width: none;
+  }
+
+  @media (min-width: 860px) {
+    .calc {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+    }
+
+    .calc__warn {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+{
+  "name": "wearaira",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "sync:sections": "node scripts/sync-shop-sections.mjs",
+    "prebuild": "npm run sync:sections",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test:sections": "node --test scripts/sync-shop-sections.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.3",
+    "astro-og-canvas": "^0.13.0",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@tabler/icons": "^3.46.0",
+    "typescript": "^5.9.2"
+  }
+}

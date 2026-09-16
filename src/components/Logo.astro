@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import darkMark from '../assets/brand/aira-dark.png';
+import lightMark from '../assets/brand/aira-light.png';
+
+/**
+ * The real mark, not a typeset approximation.
+ *
+ * It was set in Playfair Display before, and it was visibly a different logo:
+ * the actual lockup interlocks "AI" over "RA" on a shared vertical axis, in a
+ * high-contrast face with hairline strokes that no web font here matches. Both
+ * files come from the store itself, pulled at 1200px and trimmed to the ink, so
+ * the letterforms are identical to the ones already in use.
+ *
+ * Two variants, as the store has: dark for light grounds, light for the footer.
+ */
+interface Props {
+  size?: 'sm' | 'head' | 'md' | 'foot' | 'xl';
+  /** Only the marks above the fold should race the hero image for bandwidth. */
+  eager?: boolean;
+  /** Use the light variant, for dark backgrounds. */
+  invert?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const { size = 'sm', invert = false, eager = false, href, class: className = '' } = Astro.props;
+
+const mark = invert ? lightMark : darkMark;
+const Tag = href ? 'a' : 'span';
+const classes = ['logo', `logo--${size}`, className].filter(Boolean).join(' ');
+
+// Heights in px, taken by trimming the store's own logo files to the ink and
+// measuring how tall it renders there: 62 in the header, 92 in the footer.
+const HEIGHT = { sm: 30, head: 62, md: 56, foot: 92, xl: 116 };
+const height = HEIGHT[size];
+const width = Math.round(height * (mark.width / mark.height));
+---
+
+<Tag class={classes} {...href ? { href } : {}}>
+  <Image
+    src={mark}
+    alt={href ? 'AIRA, на головну' : 'AIRA'}
+    width={width * 2}
+    height={height * 2}
+    densities={[1, 2]}
+    loading={eager ? 'eager' : 'lazy'}
+    format="webp"
+  />
+</Tag>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    transition: opacity var(--t-micro) var(--ease-out);
+  }
+
+  a.logo:hover {
+    opacity: 0.72;
+  }
+
+  .logo :global(img) {
+    width: auto;
+    display: block;
+  }
+
+  .logo--sm :global(img) {
+    height: 30px;
+  }
+
+  /* 62px is the store's header size and it needs the store's 80px tier to
+     breathe. The mobile tier is 62px, so the mark shrinks with it. */
+  .logo--head :global(img) {
+    height: 44px;
+  }
+
+  @media (min-width: 900px) {
+    .logo--head :global(img) {
+      height: 62px;
+    }
+  }
+
+  .logo--md :global(img) {
+    height: 56px;
+  }
+
+  .logo--foot :global(img) {
+    height: clamp(64px, 7.5vw, 92px);
+  }
+
+  /* The hero mark scales with the viewport, like the headline beside it. */
+  .logo--xl :global(img) {
+    height: clamp(76px, 5.2vw + 44px, 116px);
+  }
+</style>

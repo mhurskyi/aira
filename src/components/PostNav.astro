@@ -1,0 +1,112 @@
+---
+interface Entry {
+  id: string;
+  data: { title: string; episode: number; teaser: string };
+}
+
+interface Props {
+  previous?: Entry;
+  next?: Entry;
+}
+
+const { previous, next } = Astro.props;
+---
+
+<nav class="pnav" aria-label="Навігація серіалом">
+  {
+    previous ? (
+      <a class="pnav__card pnav__card--prev" href={`/blog/${previous.id}`}>
+        <span class="pnav__dir">Попередня серія</span>
+        <span class="pnav__ep numeral">Серія {previous.data.episode}</span>
+        <span class="pnav__title">{previous.data.title}</span>
+      </a>
+    ) : (
+      <div class="pnav__card pnav__card--muted">
+        <span class="pnav__dir">Початок серіалу</span>
+        <span class="pnav__title">Ви читаєте першу серію</span>
+      </div>
+    )
+  }
+
+  {
+    next ? (
+      <a class="pnav__card pnav__card--next" href={`/blog/${next.id}`}>
+        <span class="pnav__dir">Наступна серія</span>
+        <span class="pnav__ep numeral">Серія {next.data.episode}</span>
+        <span class="pnav__title">{next.data.title}</span>
+      </a>
+    ) : (
+      <div class="pnav__card pnav__card--muted pnav__card--next">
+        <span class="pnav__dir">Наступна серія</span>
+        <span class="pnav__title">Готуємо. Вийде наступного тижня.</span>
+      </div>
+    )
+  }
+</nav>
+
+<style>
+  .pnav {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .pnav__card {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    padding: 1.25rem 1.4rem;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    text-decoration: none;
+    transition:
+      transform var(--t-state) var(--ease-fluid),
+      box-shadow var(--t-state) var(--ease-out);
+  }
+
+  a.pnav__card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .pnav__card--muted {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .pnav__card--next {
+    text-align: right;
+    justify-items: end;
+  }
+
+  .pnav__dir {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+
+  .pnav__ep {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  .pnav__title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 700px) {
+    .pnav {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import SizeCalculator from '../components/SizeCalculator.astro';
+
+const title = 'Калькулятор розміру';
+const description =
+  'Введіть обхват грудей і обхват стегон, і отримайте свій розмір. Рахує у браузері, нічого не надсилає.';
+---
+
+<Base title={title} description={description} ogImage="/og/size.png">
+  <section class="section head">
+    <div class="shell head__inner">
+      <h1>Калькулятор розміру</h1>
+      <p class="lede">
+        Два виміри, один результат. Якщо груди і стегна дають різні розміри, беремо більший.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="shell">
+      <SizeCalculator />
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 46rem;
+  }
+
+</style>

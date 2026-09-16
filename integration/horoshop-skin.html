@@ -1,0 +1,136 @@
+<!--
+  Вставити в Horoshop: Налаштування → SEO → Додатковий код (перед </body>),
+  тим самим полем, що й horoshop-logo-link.html. Можна поруч, вони не конфліктують.
+
+  Що робить: приводить головну магазину до вигляду каталогу, а не списку іконок.
+  Плитки категорій стають великими вертикальними картками 3:4 по чотири в ряд,
+  картинки підвантажуються у нормальній роздільності, нижній текст перестає
+  бути дрібним.
+
+  Що НЕ робить і не може: додати на головну товари. Їх там зараз нуль, і це
+  правиться тільки в адмінці Horoshop. Скін робить наявне пристойним, він не
+  замінює контент.
+
+  Перевірено на живому магазині 24.08.2026 на 1440 і на мобільній ширині.
+-->
+<script>
+(function () {
+  // Horoshop ріже картинки на льоту, розмір зашитий прямо в адресу:
+  //   /content/images/6/120x120l80nn0/49719103414889.webp
+  // Категорійні іконки віддаються в 120x120 — це марка на конверті. Майстри при
+  // цьому лежать у 1200x1200 і більше, тож просимо 800x1000: квадратні віддадуть
+  // 800x800, вертикальні — до 800x1000, усе без апскейлу. Приблизно 8–70 КБ на
+  // картинку, тому нижче стоїть lazy: одразу вантажаться тільки перші.
+  //
+  // Правильне місце для цієї правки — налаштування блоку категорій в адмінці.
+  // Поки туди не дійшли, цього достатньо.
+  function upgrade() {
+    var imgs = document.querySelectorAll('img.categories-unit-img');
+    for (var i = 0; i < imgs.length; i++) {
+      var src = imgs[i].getAttribute('src') || '';
+      var next = src.replace(/\/(\d+)x(\d+)(l\d+[a-z0-9]*)\//, '/800x1000$3/');
+      if (next !== src) {
+        imgs[i].setAttribute('src', next);
+        imgs[i].removeAttribute('srcset');
+        imgs[i].removeAttribute('width');
+        imgs[i].removeAttribute('height');
+        imgs[i].setAttribute('loading', 'lazy');
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', upgrade);
+  else upgrade();
+})();
+</script>
+
+<style>
+/* ================= AIRA skin для Horoshop ================= */
+
+/* ---- Категорії: чотири в ряд, вертикальний кадр, фото на всю картку ----
+   Тема віддає їх по шість у ряд іконками 120px, через width:16.66% на плитці.
+   У гріді цей відсоток рахується від комірки, тому ширину доводиться збивати
+   явно — звідси !important нижче, вони не косметичні. */
+
+.categories-container {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 56px 0 64px;
+}
+
+.categories-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 24px;
+}
+
+.categories-unit,
+.categories-unit-w,
+.categories-unit > a,
+.categories-unit-w > a {
+  width: 100% !important;
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.categories-unit { padding-bottom: 0 !important; }
+.categories-unit a { display: block; text-decoration: none; }
+
+/* 4px на медіа — те саме правило форми, що на сайті */
+.categories-unit-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin: 0 0 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f0e5d1;
+}
+
+img.categories-unit-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.categories-unit:hover img.categories-unit-img { transform: scale(1.03); }
+
+/* підпис зліва під карткою, а не по центру під іконкою */
+.categories-unit-h { text-align: left !important; }
+.categories-unit-h .a-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: #363128;
+}
+
+/* ---- Нижній текстовий блок ----
+   Було 21px заголовок і 14px текст на смузі в 1365. Дрібно. */
+
+.text h2 {
+  font-size: 28px !important;
+  line-height: 1.2 !important;
+  margin: 0 0 18px !important;
+}
+.text h3 { font-size: 18px !important; margin: 32px 0 8px !important; }
+.text p  { font-size: 16px !important; line-height: 1.65 !important; max-width: 68ch; }
+.text    { padding-bottom: 72px; }
+
+/* ---- Вузькі екрани ---- */
+
+@media (max-width: 1000px) {
+  .categories-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
+  .categories-container { padding: 32px 0 40px; }
+  .categories-unit-h .a-link { font-size: 14px; }
+  .text h2 { font-size: 22px !important; }
+  .text p  { font-size: 15px !important; }
+}
+</style>

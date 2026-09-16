@@ -1,0 +1,437 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CareIcon from '../../components/CareIcon.astro';
+import ShopLink from '../../components/ShopLink.astro';
+import { SITE_URL, BRAND } from '../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const passports = await getCollection('passports', ({ data }) => !data.draft);
+  return passports.map((passport) => ({
+    params: { model: passport.data.model },
+    props: { passport },
+  }));
+}
+
+const { passport } = Astro.props;
+const { Content } = await render(passport);
+const d = passport.data;
+
+const dateFormatter = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: d.title,
+  category: d.category,
+  description: d.summary,
+  brand: { '@type': 'Brand', name: BRAND.legalName },
+  material: d.composition.map((part) => `${part.material} ${part.percent}%`).join(', '),
+  url: new URL(`/passport/${d.model}`, SITE_URL).toString(),
+  additionalProperty: [
+    { '@type': 'PropertyValue', name: 'Щільність', value: `${d.densityGsm} г/м²` },
+    { '@type': 'PropertyValue', name: 'Переплетення', value: d.weave },
+    { '@type': 'PropertyValue', name: 'Усадка', value: `${d.shrinkage.resultPercent}%` },
+  ],
+};
+---
+
+<Base
+  title={`Паспорт виробу. ${d.title}`}
+  description={d.summary}
+  ogImage={`/og/passport/${d.model}.png`}
+  schema={productSchema}
+>
+  <section class="section head">
+    <div class="shell head__inner">
+      <p class="eyebrow">Паспорт виробу</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+    </div>
+  </section>
+
+  <!-- Key specs as display tiles, not a hairline spec table. -->
+  <section class="section section--paper">
+    <div class="shell specs">
+      <article class="spec spec--wide">
+        <p class="spec__label">Склад тканини</p>
+        <div class="bar" role="img" aria-label={d.composition.map((p) => `${p.material} ${p.percent} відсотків`).join(', ')}>
+          {
+            d.composition.map((part, index) => (
+              <span
+                class="bar__part"
+                style={`flex:${part.percent};background:${index === 0 ? 'var(--text)' : 'var(--aira-sand)'}`}
+              />
+            ))
+          }
+        </div>
+        <ul class="comp">
+          {
+            d.composition.map((part, index) => (
+              <li>
+                <span class="comp__swatch" data-index={index} aria-hidden="true" />
+                <span class="comp__pct numeral">{part.percent}%</span>
+                <span class="comp__mat">{part.material}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="spec">
+        <p class="spec__label">Щільність</p>
+        <p class="spec__value numeral">{d.densityGsm}<span>г/м²</span></p>
+        <p class="spec__body">
+          Нижче трьохсот полотно перестає тримати тепло на вітрі, вище трьохсот п'ятдесяти костюм
+          стає важким.
+        </p>
+      </article>
+
+      <article class="spec">
+        <p class="spec__label">Усадка</p>
+        <p class="spec__value numeral">{d.shrinkage.resultPercent}<span>%</span></p>
+        <p class="spec__body">
+          Після {d.shrinkage.washes} прань при {d.shrinkage.temperatureC} градусах.
+        </p>
+      </article>
+
+      <article class="spec spec--text">
+        <p class="spec__label">Переплетення</p>
+        <p class="spec__prose">{d.weave}</p>
+      </article>
+
+      <article class="spec spec--text">
+        <p class="spec__label">Фабрика</p>
+        <p class="spec__prose">{d.factory}</p>
+        <p class="spec__body">{d.factoryCity}</p>
+      </article>
+    </div>
+  </section>
+
+  {
+    d.productionPhotos.length > 0 && (
+      <section class="section">
+        <div class="shell prod">
+          <h2>Виробництво</h2>
+          <div class="prod__grid">
+            {d.productionPhotos.map((photo) => (
+              <figure>
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  width="1400"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{photo.alt}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--tint">
+    <div class="shell shrink">
+      <div class="shrink__copy">
+        <h2>Протокол тесту на усадку</h2>
+        <p class="shrink__protocol">{d.shrinkage.protocol}</p>
+        {
+          d.shrinkage.testedOn && (
+            <p class="shrink__date">
+              Тест проведено{' '}
+              <time datetime={d.shrinkage.testedOn.toISOString()}>
+                {dateFormatter.format(d.shrinkage.testedOn)}
+              </time>
+            </p>
+          )
+        }
+      </div>
+
+      <p class="shrink__figure numeral">
+        {d.shrinkage.resultPercent}<span>%</span>
+      </p>
+    </div>
+  </section>
+
+  {
+    d.care.length > 0 && (
+      <section class="section">
+        <div class="shell care">
+          <h2>Догляд</h2>
+          <ul class="care__list">
+            {d.care.map((item) => (
+              <li>
+                <CareIcon symbol={item.symbol} />
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--paper">
+    <div class="shell outro">
+      <div class="prose">
+        <Content />
+      </div>
+      <ShopLink medium="passport" path={d.shopPath} campaign={d.model}>
+        Обрати в магазині
+      </ShopLink>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 46rem;
+  }
+
+  /* ---- specs ---- */
+
+  .specs {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .spec {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.2rem, 1rem + 1vw, 1.85rem);
+  }
+
+  .spec__label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+
+  .spec__value {
+    font-size: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .spec__value span {
+    font-size: 0.3em;
+    color: var(--text-mute);
+    margin-left: 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .spec__body {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  .spec__prose {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+  }
+
+  .bar {
+    display: flex;
+    gap: 3px;
+    height: 12px;
+    margin-block: 0.2rem 0.4rem;
+  }
+
+  .bar__part {
+    border-radius: var(--r-pill);
+  }
+
+  .comp {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+
+  .comp li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .comp__swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--aira-sand);
+    align-self: center;
+  }
+
+  .comp__swatch[data-index='0'] {
+    background: var(--text);
+  }
+
+  .comp__pct {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+  }
+
+  .comp__mat {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  @media (min-width: 760px) {
+    .specs {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .spec--wide {
+      grid-column: span 4;
+    }
+
+    .spec--text {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .spec--wide {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .spec--text {
+      grid-column: span 1;
+    }
+  }
+
+  /* ---- production ---- */
+
+  .prod {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .prod__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .prod figure {
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .prod img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--r-card);
+  }
+
+  .prod figcaption {
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+
+  @media (min-width: 700px) {
+    .prod__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ---- shrinkage ---- */
+
+  .shrink {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .shrink__copy {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .shrink__protocol {
+    font-size: var(--fs-lead);
+    color: var(--text-mute);
+  }
+
+  .shrink__date {
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+
+  .shrink__figure {
+    font-size: clamp(4rem, 2.5rem + 8vw, 9rem);
+    letter-spacing: -0.04em;
+    color: var(--accent-ink);
+    justify-self: start;
+  }
+
+  .shrink__figure span {
+    font-size: 0.35em;
+  }
+
+  @media (min-width: 800px) {
+    .shrink {
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+    }
+
+    .shrink__figure {
+      justify-self: end;
+    }
+  }
+
+  /* ---- care ---- */
+
+  .care {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .care__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+
+  .care__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+  }
+
+  /* ---- outro ---- */
+
+  .outro {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+</style>

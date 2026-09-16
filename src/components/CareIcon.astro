@@ -1,0 +1,51 @@
+---
+/**
+ * Care symbols from Tabler Icons, imported as Astro SVG components.
+ * One icon family for the whole project, single stroke width.
+ */
+import Wash30 from '@tabler/icons/outline/wash-temperature-1.svg';
+import Wash40 from '@tabler/icons/outline/wash-temperature-2.svg';
+import NoBleach from '@tabler/icons/outline/bleach-off.svg';
+import NoTumble from '@tabler/icons/outline/wash-dry-off.svg';
+import TumbleLow from '@tabler/icons/outline/wash-dry-1.svg';
+import IronLow from '@tabler/icons/outline/ironing-1.svg';
+import IronMid from '@tabler/icons/outline/ironing-2.svg';
+import NoIron from '@tabler/icons/outline/ironing-off.svg';
+import NoDryclean from '@tabler/icons/outline/wash-dryclean-off.svg';
+import Dryclean from '@tabler/icons/outline/wash-dryclean.svg';
+
+const ICONS = {
+  'wash-30': Wash30,
+  'wash-40': Wash40,
+  'no-bleach': NoBleach,
+  'no-tumble': NoTumble,
+  'tumble-low': TumbleLow,
+  'iron-low': IronLow,
+  'iron-mid': IronMid,
+  'no-iron': NoIron,
+  'no-dryclean': NoDryclean,
+  dryclean: Dryclean,
+} as const;
+
+interface Props {
+  /**
+   * One of the keys above. This arrives from CMS content, so an unknown value
+   * is a real possibility — it renders nothing rather than failing the build.
+   * The icon is aria-hidden anyway: the label beside it carries the meaning.
+   */
+  symbol: string;
+  size?: number;
+}
+
+const { symbol, size = 32 } = Astro.props;
+const Glyph = ICONS[symbol as keyof typeof ICONS];
+---
+
+{Glyph && <Glyph width={size} height={size} stroke-width="1.5" aria-hidden="true" class="care-icon" />}
+
+<style>
+  .care-icon {
+    color: var(--text);
+    flex: none;
+  }
+</style>

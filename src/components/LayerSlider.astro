@@ -1,0 +1,326 @@
+---
+import layers from '../content/data/layers.json';
+import { resolveLayerBand } from '../lib/sizing.mjs';
+import { shopUrl } from '../lib/site.mjs';
+
+// Rendered server-side for the default temperature, so the panel is complete
+// before any JS runs and there is nothing to lay out on hydration.
+const initial = resolveLayerBand(layers.default, layers.bands);
+const shopHref = shopUrl({ medium: 'layers', path: '/termobilyzna/' });
+---
+
+<div class="lay">
+  <div class="lay__control">
+    <label class="lay__label" for="temp">Температура на вулиці</label>
+    <p class="lay__temp numeral" data-slot="temp" aria-live="polite">
+      {layers.default > 0 ? `+${layers.default}` : layers.default}<span>°C</span>
+    </p>
+    <input
+      class="lay__range"
+      id="temp"
+      type="range"
+      min={layers.min}
+      max={layers.max}
+      step={layers.step}
+      value={layers.default}
+      aria-describedby="lay-title"
+    />
+    <div class="lay__scale" aria-hidden="true">
+      <span>{layers.min}°</span>
+      <span>0°</span>
+      <span>+{layers.max}°</span>
+    </div>
+  </div>
+
+  <div class="lay__panel">
+    <h2 class="lay__title" id="lay-title" data-slot="title">{initial.title}</h2>
+
+    <ol class="lay__stack">
+      {
+        (['base', 'mid', 'outer'] as const).map((slot) => (
+          <li class="lay__item" data-layer={slot}>
+            <span class="lay__slot">{initial[slot].label}</span>
+            <span class="lay__value" data-slot={`${slot}-value`}>
+              {initial[slot].value}
+            </span>
+            <span class="lay__detail" data-slot={`${slot}-detail`}>
+              {initial[slot].detail}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="lay__note" data-slot="note">{initial.note}</p>
+
+    <div class="lay__actions">
+      <a class="btn btn--primary" href={shopHref} rel="noopener">
+        <span class="btn__dot" aria-hidden="true"></span>
+        Обрати перший шар
+      </a>
+      <button class="btn btn--ghost" type="button" id="lay-share" hidden>
+        <span data-slot="share-label">Поділитись</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="layers-data" set:html={JSON.stringify(layers)} />
+
+<script>
+  import { resolveLayerBand } from '../lib/sizing.mjs';
+
+  type Slot = { label: string; value: string; detail: string };
+  type Band = {
+    from: number;
+    to: number;
+    title: string;
+    note: string;
+    base: Slot;
+    mid: Slot;
+    outer: Slot;
+  };
+
+  const range = document.getElementById('temp') as HTMLInputElement | null;
+  const root = range?.closest('.lay') as HTMLElement | null;
+  const dataEl = document.getElementById('layers-data');
+  const shareBtn = document.getElementById('lay-share') as HTMLButtonElement | null;
+
+  if (range && root && dataEl) {
+    const data = JSON.parse(dataEl.textContent || '{}');
+    const slot = (name: string) => root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+
+    const paint = (value: number) => {
+      const band = resolveLayerBand<Band>(value, data.bands as Band[]);
+      const temp = slot('temp');
+      if (temp) temp.innerHTML = `${value > 0 ? `+${value}` : value}<span>°C</span>`;
+
+      const title = slot('title');
+      if (title) title.textContent = band.title;
+
+      for (const key of ['base', 'mid', 'outer'] as const) {
+        const valueEl = slot(`${key}-value`);
+        if (valueEl) valueEl.textContent = band[key].value;
+        const detailEl = slot(`${key}-detail`);
+        if (detailEl) detailEl.textContent = band[key].detail;
+      }
+
+      const note = slot('note');
+      if (note) note.textContent = band.note;
+
+      // Fill the track up to the thumb without animating layout properties.
+      const ratio = (value - data.min) / (data.max - data.min);
+      root.style.setProperty('--fill', `${(ratio * 100).toFixed(1)}%`);
+    };
+
+    // A shared link opens on the temperature the sender was looking at.
+    // Guard against a missing param: Number(null) is 0, not NaN.
+    const shared = new URLSearchParams(location.search).get('t');
+    if (shared !== null && shared.trim() !== '') {
+      const fromUrl = Number(shared);
+      if (Number.isFinite(fromUrl) && fromUrl >= data.min && fromUrl <= data.max) {
+        range.value = String(Math.round(fromUrl));
+      }
+    }
+
+    paint(Number(range.value));
+    range.addEventListener('input', () => paint(Number(range.value)));
+
+    if (shareBtn) {
+      shareBtn.hidden = false;
+      shareBtn.addEventListener('click', async () => {
+        const url = new URL(location.href);
+        url.searchParams.set('t', range.value);
+        const label = slot('share-label');
+
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: 'AIRA LAYERS', url: url.toString() });
+            return;
+          }
+          await navigator.clipboard.writeText(url.toString());
+          if (label) {
+            label.textContent = 'Посилання скопійовано';
+            setTimeout(() => {
+              label.textContent = 'Поділитись';
+            }, 2200);
+          }
+        } catch {
+          if (label) {
+            label.textContent = 'Скопіюйте адресу з рядка браузера';
+            setTimeout(() => {
+              label.textContent = 'Поділитись';
+            }, 3000);
+          }
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .lay {
+    --fill: 50%;
+    display: grid;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .lay__control {
+    display: grid;
+    gap: 0.4rem;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  }
+
+  .lay__label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+
+  .lay__temp {
+    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+
+  .lay__temp span {
+    font-size: 0.35em;
+    color: var(--text-mute);
+  }
+
+  .lay__range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2.25rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .lay__range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent) 0 var(--fill),
+      var(--surface-3) var(--fill) 100%
+    );
+  }
+
+  .lay__range::-moz-range-track {
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent) 0 var(--fill),
+      var(--surface-3) var(--fill) 100%
+    );
+  }
+
+  .lay__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid var(--aira-white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .lay__range::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid var(--aira-white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .lay__scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-micro);
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lay__panel {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .lay__title {
+    font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem);
+  }
+
+  .lay__stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: grid;
+  }
+
+  .lay__item {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.15rem 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .lay__item:last-child {
+    border-bottom: 0;
+  }
+
+  .lay__slot {
+    grid-row: span 2;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+    padding-top: 0.2rem;
+  }
+
+  .lay__value {
+    font-weight: 600;
+    font-size: var(--fs-lead);
+  }
+
+  .lay__detail {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  .lay__note {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+    background: var(--surface-2);
+    border-radius: var(--r-card);
+    padding: 0.85rem 1.1rem;
+    max-width: 46ch;
+  }
+
+  .lay__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .lay {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+    }
+  }
+</style>

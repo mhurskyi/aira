@@ -1,0 +1,124 @@
+---
+interface Props {
+  review: {
+    name: string;
+    city: string;
+    kind: 'photo' | 'video';
+    image: string;
+    imageAlt: string;
+    videoUrl?: string;
+    quote: string;
+    product?: string;
+    date: Date;
+  };
+  wide?: boolean;
+}
+
+const { review, wide = false } = Astro.props;
+const isVideo = review.kind === 'video' && review.videoUrl;
+---
+
+<figure class:list={['voice', wide && 'voice--wide']}>
+  <div class="voice__media">
+    {
+      isVideo ? (
+        <video
+          src={review.videoUrl}
+          poster={review.image}
+          controls
+          preload="none"
+          playsinline
+          width="800"
+          height="1000"
+          aria-label={`Відеовідгук, ${review.name}`}
+        />
+      ) : (
+        <img
+          src={review.image}
+          alt={review.imageAlt || `Фото від покупця ${review.name}`}
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+  </div>
+
+  <figcaption class="voice__body">
+    <blockquote class="voice__quote">{review.quote}</blockquote>
+    <p class="voice__who">
+      <span class="voice__name">{review.name}</span>
+      <span class="voice__city">{review.city}</span>
+    </p>
+    {review.product && <p class="voice__product">{review.product}</p>}
+  </figcaption>
+</figure>
+
+<style>
+  .voice {
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    width: 15.5rem;
+    flex: none;
+    scroll-snap-align: start;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+
+  .voice--wide {
+    width: auto;
+  }
+
+  .voice__media img,
+  .voice__media video {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--surface-2);
+  }
+
+  .voice__body {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1rem 1.1rem 1.2rem;
+  }
+
+  .voice__quote {
+    margin: 0;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    /* A landing-page quote is a snippet. Three lines, then it clips. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .voice__who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.5rem;
+    font-size: var(--fs-micro);
+    margin-top: 0.15rem;
+  }
+
+  .voice__name {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .voice__city {
+    color: var(--text-faint);
+  }
+
+  .voice__product {
+    font-size: var(--fs-micro);
+    color: var(--text-faint);
+  }
+</style>

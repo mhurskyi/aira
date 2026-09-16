@@ -1,0 +1,403 @@
+# Decap CMS. Editing happens at /admin, changes are committed straight to git.
+#
+# Auth runs through Netlify's own GitHub OAuth provider, so there is no custom
+# function and no client secret in this repository. Turn it on once:
+#   Netlify, Site configuration, Access & security, OAuth, Install provider GitHub.
+# See README, section "CMS".
+#
+# Every path below is relative to the REPOSITORY ROOT, not to this file, which
+# is why they all start with wearaira/.
+
+backend:
+  name: github
+  repo: mhurskyi/bald-brothers
+  branch: main
+  commit_messages:
+    create: 'cms: створено {{collection}} "{{slug}}"'
+    update: 'cms: оновлено {{collection}} "{{slug}}"'
+    delete: 'cms: видалено {{collection}} "{{slug}}"'
+    uploadMedia: 'cms: завантажено {{path}}'
+    deleteMedia: 'cms: видалено {{path}}'
+
+# Uncomment while running `npx decap-server` for local editing without GitHub.
+# local_backend: true
+
+media_folder: wearaira/public/uploads
+public_folder: /uploads
+publish_mode: editorial_workflow
+locale: uk
+
+media_library:
+  config:
+    max_file_size: 4000000 # 4 MB. Bigger files slow the page down.
+
+collections:
+  # --------------------------------------------------------------- singletons
+  - name: pages
+    label: Сторінки і налаштування
+    files:
+      - name: home
+        label: Головна сторінка
+        file: wearaira/src/content/data/home.json
+        format: json
+        fields:
+          - { name: seoTitle, label: SEO заголовок, widget: string }
+          - { name: seoDescription, label: SEO опис, widget: text }
+          - name: hero
+            label: Перший екран
+            widget: object
+            fields:
+              - { name: headline, label: Слоган, widget: string }
+              - { name: subtext, label: Підпис (максимум 20 слів), widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+              - { name: imageAlt, label: Опис фото (alt), widget: string }
+          - name: promises
+            label: Три обіцянки
+            widget: list
+            min: 3
+            max: 3
+            fields:
+              - { name: figure, label: Цифра або знак, widget: string }
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+          - name: layers
+            label: Блок AIRA LAYERS
+            widget: object
+            fields:
+              - { name: eyebrow, label: Надзаголовок, widget: string }
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+          - name: size
+            label: Блок калькулятора розміру
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+          - name: blog
+            label: Блок блогу
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+          - name: reviews
+            label: Блок відгуків
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+
+      - name: sizes
+        label: Сторінка розмірної сітки
+        file: wearaira/src/content/data/sizes.json
+        format: json
+        fields:
+          - { name: seoTitle, label: SEO заголовок, widget: string }
+          - { name: seoDescription, label: SEO опис, widget: text }
+          - { name: title, label: Заголовок, widget: string }
+          - { name: lede, label: Вступ, widget: text }
+          - { name: measureTitle, label: Заголовок інструкції, widget: string }
+          - { name: measureLede, label: Вступ до інструкції, widget: text }
+          - name: steps
+            label: Кроки вимірювання
+            widget: list
+            fields:
+              - { name: seconds, label: Секунди, widget: string }
+              - { name: title, label: Що міряємо, widget: string }
+              - { name: body, label: Як міряємо, widget: text }
+              - { name: warning, label: Застереження, widget: text, required: false }
+          - name: faq
+            label: Питання і відповіді
+            widget: list
+            hint: Ці питання йдуть у schema.org FAQPage і можуть з'явитись у Google.
+            fields:
+              - { name: question, label: Питання, widget: string }
+              - { name: answer, label: Відповідь, widget: text }
+
+      - name: size-chart
+        label: Розмірна сітка (ваші лекала)
+        file: wearaira/src/content/data/size-chart.json
+        format: json
+        fields:
+          - name: placeholder
+            label: Це ще тимчасові дані
+            widget: boolean
+            default: true
+            hint: Зніміть галочку, коли внесете свої лекала. Тоді з сайту зникнуть попередження.
+          - { name: note, label: Службова примітка, widget: text, required: false }
+          - { name: updated, label: Дата оновлення, widget: string }
+          - { name: unit, label: Одиниці, widget: string, default: см }
+          - name: chest
+            label: Обхват грудей до розміру
+            widget: list
+            fields:
+              - { name: size, label: Розмір, widget: string }
+              - { name: from, label: Від, widget: number, value_type: int }
+              - { name: to, label: До, widget: number, value_type: int }
+          - name: hips
+            label: Обхват стегон до розміру
+            widget: list
+            fields:
+              - { name: size, label: Розмір, widget: string }
+              - { name: from, label: Від, widget: number, value_type: int }
+              - { name: to, label: До, widget: number, value_type: int }
+          - name: models
+            label: Таблиці замірів моделей
+            widget: list
+            fields:
+              - { name: name, label: Назва моделі, widget: string }
+              - name: rows
+                label: Рядки
+                widget: list
+                fields:
+                  - { name: size, label: Розмір, widget: string }
+                  - { name: chest, label: Обхват грудей, widget: string }
+                  - { name: hips, label: Обхват стегон, widget: string }
+                  - { name: sleeve, label: Довжина рукава, widget: number, value_type: int }
+                  - { name: insideLeg, label: Крок штанини, widget: number, value_type: int }
+
+      - name: layers-config
+        label: Калькулятор шарів
+        file: wearaira/src/content/data/layers.json
+        format: json
+        fields:
+          - { name: min, label: Мінімальна температура, widget: number, value_type: int }
+          - { name: max, label: Максимальна температура, widget: number, value_type: int }
+          - { name: step, label: Крок, widget: number, value_type: int, default: 1 }
+          - { name: default, label: Температура за замовчуванням, widget: number, value_type: int }
+          - { name: note, label: Службова примітка, widget: text, required: false }
+          - name: bands
+            label: Діапазони
+            widget: list
+            fields:
+              - { name: from, label: Від, widget: number, value_type: int }
+              - { name: to, label: До, widget: number, value_type: int }
+              - { name: title, label: Заголовок діапазону, widget: string }
+              - name: base
+                label: Перший шар
+                widget: object
+                fields:
+                  - { name: label, label: Підпис, widget: string }
+                  - { name: value, label: Значення, widget: string }
+                  - { name: detail, label: Деталі, widget: string }
+              - name: mid
+                label: Костюм
+                widget: object
+                fields:
+                  - { name: label, label: Підпис, widget: string }
+                  - { name: value, label: Значення, widget: string }
+                  - { name: detail, label: Деталі, widget: string }
+              - name: outer
+                label: Куртка
+                widget: object
+                fields:
+                  - { name: label, label: Підпис, widget: string }
+                  - { name: value, label: Значення, widget: string }
+                  - { name: detail, label: Деталі, widget: string }
+              - { name: note, label: Примітка, widget: text }
+
+  # -------------------------------------------------------------------- blog
+  - name: blog
+    label: Блог. Серіал СПОРТИВКА
+    label_singular: Серія
+    folder: wearaira/src/content/blog
+    create: true
+    slug: '{{fields.episode}}-{{slug}}'
+    sortable_fields: [episode, publishDate, title]
+    summary: 'Серія {{fields.episode}}. {{title}}'
+    preview_path: blog/{{slug}}
+    fields:
+      - { name: title, label: Заголовок, widget: string }
+      - name: episode
+        label: Номер серії
+        widget: number
+        value_type: int
+        min: 1
+        max: 15
+      - { name: excerpt, label: Анонс, widget: text, hint: Показується у списку і в соцмережах }
+      - name: teaser
+        label: Клiфхенгер наступної серії
+        widget: text
+        hint: Друкується внизу ПОПЕРЕДНЬОЇ серії як «Далі».
+      - { name: publishDate, label: Дата публікації, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
+      - { name: updatedDate, label: Дата оновлення, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true, required: false }
+      - { name: cover, label: Обкладинка, widget: image, required: false }
+      - { name: coverAlt, label: Опис обкладинки (alt), widget: string, required: false, default: '' }
+      - { name: ctaLabel, label: Напис на кнопці внизу, widget: string, default: Обрати костюм у магазині }
+      - name: ctaPath
+        label: Розділ магазину для кнопки
+        widget: select
+        default: /kostyumy/
+        options:
+          # sections:start — generated by scripts/sync-shop-sections.mjs
+          - { label: Спортивні костюми, value: "/kostyumy/" }
+          - { label: Спортивні штани, value: "/shtany/" }
+          - { label: Кофти та худі, value: "/verkh/" }
+          - { label: Термобілизна, value: "/termobilyzna/" }
+          - { label: Костюми casual, value: "/kostiumy-casual/" }
+          - { label: Лонгсліви, value: "/lonhslivy/" }
+          - { label: Шубки та тедді, value: "/shubky-ta-teddi/" }
+          # sections:end
+      - { name: draft, label: Чернетка, widget: boolean, default: false }
+      - { name: body, label: Текст, widget: markdown }
+
+  # --------------------------------------------------------------- passports
+  - name: passports
+    label: Паспорти виробів
+    label_singular: Паспорт
+    folder: wearaira/src/content/passports
+    create: true
+    slug: '{{fields.model}}'
+    summary: '{{title}}'
+    preview_path: passport/{{fields.model}}
+    fields:
+      - name: model
+        label: Слаг моделі
+        widget: string
+        hint: Стає адресою /passport/слаг. Саме її кодуємо в QR на бирці.
+      - { name: title, label: Назва, widget: string }
+      - { name: category, label: Категорія, widget: string }
+      - { name: summary, label: Короткий опис, widget: text }
+      - name: composition
+        label: Склад тканини
+        widget: list
+        fields:
+          - { name: material, label: Матеріал, widget: string }
+          - { name: percent, label: Відсоток, widget: number, value_type: int, min: 1, max: 100 }
+      - { name: densityGsm, label: 'Щільність, г/м²', widget: number, value_type: int }
+      - { name: weave, label: Тип переплетення, widget: string }
+      - { name: factory, label: Фабрика, widget: string }
+      - { name: factoryCity, label: Місто фабрики, widget: string }
+      - name: productionPhotos
+        label: Фото виробництва
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: Фото, widget: image }
+          - { name: alt, label: Опис (alt), widget: string, required: false, default: '' }
+      - name: shrinkage
+        label: Тест на усадку
+        widget: object
+        fields:
+          - { name: protocol, label: Протокол, widget: text }
+          - { name: washes, label: Кількість прань, widget: number, value_type: int }
+          - { name: temperatureC, label: 'Температура, °C', widget: number, value_type: int }
+          - { name: resultPercent, label: 'Результат, %', widget: number, value_type: float }
+          - { name: testedOn, label: Дата тесту, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true, required: false }
+      - name: care
+        label: Догляд
+        widget: list
+        required: false
+        fields:
+          - name: symbol
+            label: Символ
+            widget: select
+            options:
+              - { label: 'Прання 30°', value: wash-30 }
+              - { label: 'Прання 40°', value: wash-40 }
+              - { label: 'Не відбілювати', value: no-bleach }
+              - { label: 'Не сушити в машині', value: no-tumble }
+              - { label: 'Сушіння при низькій температурі', value: tumble-low }
+              - { label: 'Прасувати при низькій температурі', value: iron-low }
+              - { label: 'Прасувати при середній температурі', value: iron-mid }
+              - { label: 'Не прасувати', value: no-iron }
+              - { label: 'Хімчистка заборонена', value: no-dryclean }
+              - { label: 'Хімчистка дозволена', value: dryclean }
+          - { name: text, label: Підпис, widget: string }
+      - name: shopPath
+        label: Розділ магазину для кнопки
+        widget: select
+        default: /kostyumy/
+        options:
+          # sections:start — generated by scripts/sync-shop-sections.mjs
+          - { label: Спортивні костюми, value: "/kostyumy/" }
+          - { label: Спортивні штани, value: "/shtany/" }
+          - { label: Кофти та худі, value: "/verkh/" }
+          - { label: Термобілизна, value: "/termobilyzna/" }
+          - { label: Костюми casual, value: "/kostiumy-casual/" }
+          - { label: Лонгсліви, value: "/lonhslivy/" }
+          - { label: Шубки та тедді, value: "/shubky-ta-teddi/" }
+          # sections:end
+      - { name: draft, label: Чернетка, widget: boolean, default: false }
+      - { name: body, label: Додатковий текст, widget: markdown, required: false }
+
+  # ----------------------------------------------------------------- reviews
+  - name: reviews
+    label: Відгуки
+    label_singular: Відгук
+    folder: wearaira/src/content/reviews
+    create: true
+    slug: '{{slug}}'
+    summary: '{{name}}, {{city}}'
+    sortable_fields: [date, name]
+    fields:
+      - { name: name, label: Ім'я, widget: string }
+      - { name: city, label: Місто, widget: string }
+      - name: kind
+        label: Тип
+        widget: select
+        default: photo
+        options:
+          - { label: Фото, value: photo }
+          - { label: Відео, value: video }
+      - { name: image, label: 'Фото (для відео: кадр-обкладинка)', widget: image }
+      - { name: imageAlt, label: Опис фото (alt), widget: string, required: false, default: '' }
+      - name: videoUrl
+        label: Файл відео
+        widget: file
+        required: false
+        hint: Заповнюйте тільки якщо тип «Відео».
+      - { name: quote, label: Текст відгуку, widget: text, hint: 'Максимум три рядки на картці, довше обрізається' }
+      - { name: product, label: Що саме купили, widget: string, required: false }
+      - { name: date, label: Дата, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
+      - { name: featured, label: Показати першим, widget: boolean, default: false }
+      - { name: draft, label: Чернетка, widget: boolean, default: false }
+
+  # ---------------------------------------------------------------- landings
+  - name: landings
+    label: Лендінги під рекламу
+    label_singular: Лендінг
+    folder: wearaira/src/content/landings
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} ({{campaign}})'
+    preview_path: go/{{slug}}
+    fields:
+      - { name: title, label: Назва (для вас і для title сторінки), widget: string }
+      - { name: headline, label: Заголовок на сторінці, widget: string }
+      - { name: subhead, label: Підзаголовок, widget: text }
+      - { name: videoUrl, label: Відео, widget: file, required: false }
+      - { name: poster, label: 'Картинка (або кадр-обкладинка відео)', widget: image, required: false }
+      - { name: posterAlt, label: Опис картинки (alt), widget: string, required: false, default: '' }
+      - name: points
+        label: Три аргументи
+        widget: list
+        min: 3
+        max: 3
+        fields:
+          - { name: value, label: Цифра, widget: string }
+          - { name: label, label: Одиниця, widget: string }
+          - { name: body, label: Пояснення, widget: text }
+      - { name: ctaLabel, label: Напис на кнопці, widget: string, default: До магазину }
+      - name: ctaPath
+        label: Розділ магазину
+        widget: select
+        default: /kostyumy/
+        options:
+          # sections:start — generated by scripts/sync-shop-sections.mjs
+          - { label: Спортивні костюми, value: "/kostyumy/" }
+          - { label: Спортивні штани, value: "/shtany/" }
+          - { label: Кофти та худі, value: "/verkh/" }
+          - { label: Термобілизна, value: "/termobilyzna/" }
+          - { label: Костюми casual, value: "/kostiumy-casual/" }
+          - { label: Лонгсліви, value: "/lonhslivy/" }
+          - { label: Шубки та тедді, value: "/shubky-ta-teddi/" }
+          # sections:end
+      - name: campaign
+        label: utm_campaign
+        widget: string
+        hint: Потрапляє в посилання на магазин. Наприклад ig-aug-2026.
+      - { name: noindex, label: Ховати від пошуковиків, widget: boolean, default: true }
+      - { name: draft, label: Чернетка, widget: boolean, default: false }

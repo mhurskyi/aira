@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import ShopLink from '../components/ShopLink.astro';
+import { CONTACTS } from '../lib/site.mjs';
+
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const cities = [...new Set(reviews.map((review) => review.data.city))];
+---
+
+<Base
+  title="Відгуки покупців"
+  description="Фото і відео від людей, які носять AIRA. Без стокових моделей і без ретуші."
+  ogImage="/og/reviews.png"
+>
+  <section class="section head">
+    <div class="shell head__inner">
+      <h1>Відгуки</h1>
+      <p class="lede">
+        Тільки те, що надіслали покупці. Ми не знімаємо це самі і не просимо переписати текст.
+      </p>
+      {
+        cities.length > 0 && (
+          <p class="head__cities">
+            {reviews.length} відгуків із міст: {cities.join(', ')}
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="shell">
+      {
+        reviews.length === 0 ? (
+          <div class="empty">
+            <h2>Тут поки порожньо</h2>
+            <p>
+              Перші відгуки з'являться, щойно ви додасте їх у /admin. Якщо ви вже носите AIRA,
+              надішліть фото в Telegram.
+            </p>
+            <a class="btn btn--ghost" href={CONTACTS.telegram.url} rel="noopener">
+              Написати в Telegram
+            </a>
+          </div>
+        ) : (
+          <ul class="grid">
+            {reviews.map((review, index) => (
+              <li data-reveal style={`--reveal-index:${index % 4}`}>
+                <ReviewCard review={review.data} wide />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell send">
+      <h2>Надішліть свій</h2>
+      <p class="lede">
+        Фото або коротке відео в Telegram. Ми не публікуємо прізвищ і не просимо ваших контактів.
+      </p>
+      <div class="send__actions">
+        <a class="btn btn--primary" href={CONTACTS.telegram.url} rel="noopener">
+          <span class="btn__dot" aria-hidden="true"></span>
+          {CONTACTS.telegram.handle}
+        </a>
+        <ShopLink medium="reviews" path="/kostyumy/" variant="ghost" dot={false}>
+          До магазину
+        </ShopLink>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head__inner {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 46rem;
+  }
+
+  .head__cities {
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+
+  .empty {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .send {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .send__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

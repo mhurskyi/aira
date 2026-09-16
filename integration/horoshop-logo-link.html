@@ -1,0 +1,30 @@
+<!--
+  Вставити в Horoshop: Налаштування → SEO → Додатковий код (перед </body>).
+  Робить логотип у шапці й підвалі магазину посиланням на головний домен.
+
+  Чому скриптом, а не в темі: шаблон Horoshop жорстко зашиває href="/" в
+  .header__logo-link і .footer__logo-link, а редагування шаблону в тарифі
+  недоступне. Скрипт важить менше 400 байт і не блокує рендер.
+
+  Якщо колись отримаєте доступ до шаблону — замініть href прямо там і цей
+  код приберіть.
+-->
+<script>
+(function () {
+  var HOME = 'https://wearaira.com/?utm_source=shop&utm_medium=logo';
+
+  function retarget() {
+    var links = document.querySelectorAll('.header__logo-link, .footer__logo-link');
+    for (var i = 0; i < links.length; i++) links[i].setAttribute('href', HOME);
+  }
+
+  // Шапка приходить у первинному HTML, але мобільна версія в деяких темах
+  // домальовується пізніше, тому проходимо двічі.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retarget);
+  } else {
+    retarget();
+  }
+  window.addEventListener('load', retarget);
+})();
+</script>

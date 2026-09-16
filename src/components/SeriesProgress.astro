@@ -1,0 +1,90 @@
+---
+interface Props {
+  current: number;
+  total?: number;
+  /** Episode numbers that are actually published, so unwritten ones read as empty. */
+  published: number[];
+  compact?: boolean;
+}
+
+const { current, total = 15, published, compact = false } = Astro.props;
+const episodes = Array.from({ length: total }, (_, index) => index + 1);
+const done = published.filter((episode) => episode <= current).length;
+---
+
+<div class:list={['ser', compact && 'ser--compact']}>
+  <p class="ser__label">
+    <span class="numeral">Серія {current} / {total}</span>
+    <span class="ser__count">{done} з {total} опубліковано</span>
+  </p>
+
+  <ol class="ser__bar" aria-label={`Серія ${current} з ${total}`}>
+    {
+      episodes.map((episode) => (
+        <li
+          class:list={[
+            'ser__seg',
+            episode === current && 'is-current',
+            published.includes(episode) && 'is-published',
+          ]}
+          aria-current={episode === current ? 'step' : undefined}
+        >
+          <span class="visually-hidden">{episode}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .ser {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .ser__label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    max-width: none;
+  }
+
+  .ser__count {
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .ser__bar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 3px;
+  }
+
+  .ser__seg {
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: var(--surface-3);
+  }
+
+  .ser__seg.is-published {
+    background: rgb(54 49 40 / 0.45);
+  }
+
+  .ser__seg.is-current {
+    background: var(--accent);
+  }
+
+  .ser--compact .ser__count {
+    display: none;
+  }
+</style>
