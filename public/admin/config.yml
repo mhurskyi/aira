@@ -5,12 +5,12 @@
 #   Netlify, Site configuration, Access & security, OAuth, Install provider GitHub.
 # See README, section "CMS".
 #
-# Every path below is relative to the REPOSITORY ROOT, not to this file, which
-# is why they all start with wearaira/.
+# Every path below is relative to the REPOSITORY ROOT, not to this file. The
+# site is the whole repository now, so the root is the project root.
 
 backend:
   name: github
-  repo: mhurskyi/bald-brothers
+  repo: mhurskyi/aira
   branch: main
   commit_messages:
     create: 'cms: створено {{collection}} "{{slug}}"'
@@ -22,7 +22,7 @@ backend:
 # Uncomment while running `npx decap-server` for local editing without GitHub.
 # local_backend: true
 
-media_folder: wearaira/public/uploads
+media_folder: public/uploads
 public_folder: /uploads
 publish_mode: editorial_workflow
 locale: uk
@@ -38,7 +38,7 @@ collections:
     files:
       - name: home
         label: Головна сторінка
-        file: wearaira/src/content/data/home.json
+        file: src/content/data/home.json
         format: json
         fields:
           - { name: seoTitle, label: SEO заголовок, widget: string }
@@ -91,7 +91,7 @@ collections:
 
       - name: sizes
         label: Сторінка розмірної сітки
-        file: wearaira/src/content/data/sizes.json
+        file: src/content/data/sizes.json
         format: json
         fields:
           - { name: seoTitle, label: SEO заголовок, widget: string }
@@ -118,7 +118,7 @@ collections:
 
       - name: size-chart
         label: Розмірна сітка (ваші лекала)
-        file: wearaira/src/content/data/size-chart.json
+        file: src/content/data/size-chart.json
         format: json
         fields:
           - name: placeholder
@@ -160,7 +160,7 @@ collections:
 
       - name: layers-config
         label: Калькулятор шарів
-        file: wearaira/src/content/data/layers.json
+        file: src/content/data/layers.json
         format: json
         fields:
           - { name: min, label: Мінімальна температура, widget: number, value_type: int }
@@ -202,7 +202,7 @@ collections:
   - name: blog
     label: Блог. Серіал СПОРТИВКА
     label_singular: Серія
-    folder: wearaira/src/content/blog
+    folder: src/content/blog
     create: true
     slug: '{{fields.episode}}-{{slug}}'
     sortable_fields: [episode, publishDate, title]
@@ -247,7 +247,7 @@ collections:
   - name: passports
     label: Паспорти виробів
     label_singular: Паспорт
-    folder: wearaira/src/content/passports
+    folder: src/content/passports
     create: true
     slug: '{{fields.model}}'
     summary: '{{title}}'
@@ -327,7 +327,7 @@ collections:
   - name: reviews
     label: Відгуки
     label_singular: Відгук
-    folder: wearaira/src/content/reviews
+    folder: src/content/reviews
     create: true
     slug: '{{slug}}'
     summary: '{{name}}, {{city}}'
@@ -359,7 +359,7 @@ collections:
   - name: landings
     label: Лендінги під рекламу
     label_singular: Лендінг
-    folder: wearaira/src/content/landings
+    folder: src/content/landings
     create: true
     slug: '{{slug}}'
     summary: '{{title}} ({{campaign}})'

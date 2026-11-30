@@ -1,9 +1,8 @@
 # Netlify config for the AIRA marketing site.
 #
-# This file is read only when the Netlify site's Base directory is set to
-# "wearaira". Every path below is relative to that base, so `dist` means
-# wearaira/dist. The Bald Brothers site keeps its own netlify.toml at the
-# repository root and is unaffected.
+# The site is its own repository, so this file sits at the repository root and
+# Netlify's Base directory must be left empty. Every path below is relative to
+# that root.
 
 [build]
   command = "npm run build"
