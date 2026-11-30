@@ -2,7 +2,7 @@
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { BRAND, SITE_URL, cleanPath } from '../lib/site.mjs';
+import { BRAND, CONTACTS, SITE_URL, cleanPath } from '../lib/site.mjs';
 import '../styles/base.css';
 
 interface Props {
@@ -40,11 +40,10 @@ const organisation = {
   url: SITE_URL,
   slogan: BRAND.slogan,
   email: 'hello@wearaira.com',
-  sameAs: [
-    'https://www.instagram.com/aira.ukraine/',
-    'https://www.threads.net/@weare.aira',
-    'https://t.me/wear_aira',
-  ],
+  // Read from CONTACTS rather than retyped. This list was maintained by hand
+  // and had already drifted out of step with the footer once; search engines
+  // read it, so a stale handle here points them at the wrong account.
+  sameAs: [CONTACTS.instagram, CONTACTS.threads, CONTACTS.telegram].map((a) => a.url),
 };
 ---
 
