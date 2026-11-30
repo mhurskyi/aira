@@ -3,7 +3,6 @@ import Logo from './Logo.astro';
 import { NAV, SHOP_SECTIONS, SHOP_URL, CONTACTS, shopUrl, cleanPath } from '../lib/site.mjs';
 
 import IconInstagram from '@tabler/icons/outline/brand-instagram.svg';
-import IconTiktok from '@tabler/icons/outline/brand-tiktok.svg';
 import IconThreads from '@tabler/icons/outline/brand-threads.svg';
 import IconTelegram from '@tabler/icons/outline/brand-telegram.svg';
 import IconMail from '@tabler/icons/outline/mail.svg';
@@ -28,7 +27,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
 const socials = [
   { label: 'Instagram', url: CONTACTS.instagram.url, Icon: IconInstagram },
-  { label: 'TikTok', url: CONTACTS.tiktok.url, Icon: IconTiktok },
   { label: 'Threads', url: CONTACTS.threads.url, Icon: IconThreads },
   { label: 'Telegram', url: CONTACTS.telegram.url, Icon: IconTelegram },
 ];
