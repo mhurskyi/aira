@@ -25,7 +25,7 @@ interface Props {
 
 const { medium = 'catalog', eagerCount = 4 } = Astro.props;
 
-const photos = import.meta.glob<ImageMetadata>('../assets/categories/*.webp', {
+const photos = import.meta.glob<ImageMetadata>('../assets/catalog/*.webp', {
   eager: true,
   import: 'default',
 });
