@@ -20,7 +20,9 @@
  *
  * The generated files ARE committed. That is what makes the fallback work, and
  * it turns `git diff` into the change log: a diff on
- * `src/lib/shop-sections.generated.mjs` means the store changed its menu.
+ * `src/lib/shop-sections.generated.mjs` means the store changed its menu — or
+ * that a section filled up or ran dry, because a section the store cannot fill
+ * is left out (see `looksEmpty`).
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -63,6 +65,12 @@ const MAX_LABEL = 40;
  * @param {string} url
  * @returns {Promise<string>} the page HTML
  */
+/**
+ * Solved once on the first request and reused for the rest of the run, so
+ * probing eight pages costs eight requests rather than sixteen.
+ */
+let challengeCookie = '';
+
 async function fetchPage(url) {
   const get = (cookie) =>
     fetch(url, {
@@ -77,7 +85,7 @@ async function fetchPage(url) {
       },
     });
 
-  let res = await get();
+  let res = await get(challengeCookie);
   if (!res.ok) throw new Error(`магазин відповів ${res.status}`);
   let html = await res.text();
 
@@ -86,7 +94,8 @@ async function fetchPage(url) {
   if (html.length < 4000 && html.includes('challenge_passed')) {
     const hash = html.match(/defaultHash\s*=\s*"([0-9a-f]{64})"/) ?? html.match(/([0-9a-f]{64})/);
     if (!hash) throw new Error('челендж магазину без очікуваного хешу');
-    res = await get(`challenge_passed=${hash[1]}`);
+    challengeCookie = `challenge_passed=${hash[1]}`;
+    res = await get(challengeCookie);
     if (!res.ok) throw new Error(`магазин відповів ${res.status} після челенджу`);
     html = await res.text();
   }
@@ -123,6 +132,23 @@ function parseSections(html) {
   }
 
   return [...byPath].map(([path, label]) => ({ label, path }));
+}
+
+/**
+ * Horoshop prints «Немає товарів» where the product grid would be. The grid
+ * itself is server-rendered, so an empty section carries the phrase and no
+ * product card; the «ви переглядали» carousel further down is drawn by script
+ * and never reaches us. Requiring both signals means a redesign that keeps one
+ * of them cannot quietly hide a full section.
+ *
+ * Anything this does not positively recognise as empty counts as not empty.
+ * Showing one section too many is a smaller harm than hiding a stocked one.
+ *
+ * @param {string} html
+ * @returns {boolean}
+ */
+function looksEmpty(html) {
+  return /Немає товарів|Нет товаров/i.test(html) && !/catalogCard-img/.test(html);
 }
 
 /**
@@ -214,7 +240,36 @@ function describeChange(before, after) {
 
 /* ------------------------------------------------------------------- main */
 
-export { parseSections, validate, describeChange, rewriteCmsOptions, renderModule };
+export { parseSections, looksEmpty, validate, describeChange, rewriteCmsOptions, renderModule };
+
+/**
+ * Asks every section whether it has anything to sell.
+ *
+ * A section the store lists but cannot fill is worse than no section at all:
+ * the visitor clicks a large photographed tile, lands on «Немає товарів», and
+ * learns the range is thinner than the site implied. So we leave those out.
+ *
+ * Only a section confirmed empty is dropped. A request that fails leaves the
+ * section in place — a menu slightly out of date beats hiding a stocked section
+ * because the store hiccuped mid-build.
+ *
+ * @param {string} shopUrl
+ * @param {{ label: string, path: string }[]} sections
+ * @returns {Promise<Set<string>>} paths known to be empty
+ */
+async function findEmpty(shopUrl, sections) {
+  const empty = new Set();
+
+  for (const { path } of sections) {
+    try {
+      if (looksEmpty(await fetchPage(`${shopUrl}${path}`))) empty.add(path);
+    } catch (error) {
+      console.warn(`⚠ не вдалося перевірити ${path}: ${error.message}. Лишаю розділ у меню.`);
+    }
+  }
+
+  return empty;
+}
 
 async function main() {
   /** @type {{ label: string, path: string }[]} */
@@ -239,27 +294,59 @@ async function main() {
     return bail(`меню магазину виглядає не так, як очікується:\n    ${problems.join('\n    ')}`, committed);
   }
 
+  const sections = await withoutEmpty(SHOP_URL, fetched);
+
   // A wholesale change is legitimate but worth a human glance, so say so.
-  const kept = fetched.filter((s) => committed.some((c) => c.path === s.path)).length;
+  const kept = sections.filter((s) => committed.some((c) => c.path === s.path)).length;
   if (committed.length && kept < committed.length / 2) {
     console.warn(`⚠ розділи магазину змінилися майже повністю: збіглося ${kept} з ${committed.length}. Перевірте очима.`);
   }
 
-  const changes = describeChange(committed, fetched);
+  const changes = describeChange(committed, sections);
   if (!changes.length) {
-    console.log(`✓ розділи магазину без змін (${fetched.length})`);
+    console.log(`✓ розділи магазину без змін (${sections.length})`);
     return;
   }
 
-  await writeFile(GENERATED, renderModule(fetched), 'utf8');
+  await writeFile(GENERATED, renderModule(sections), 'utf8');
 
   const yaml = await readFile(CMS_CONFIG, 'utf8');
-  const { yaml: nextYaml, replaced } = rewriteCmsOptions(yaml, fetched);
+  const { yaml: nextYaml, replaced } = rewriteCmsOptions(yaml, sections);
   if (replaced) await writeFile(CMS_CONFIG, nextYaml, 'utf8');
   else console.warn('⚠ у config.yml не знайдено маркерів sections:start, список у CMS лишився старим');
 
-  console.log(`✓ розділи магазину оновлено (${fetched.length}), CMS-списків переписано: ${replaced}`);
+  console.log(`✓ розділи магазину оновлено (${sections.length}), CMS-списків переписано: ${replaced}`);
   console.log(changes.join('\n'));
+}
+
+/**
+ * Drops the sections that have nothing in them — unless that would take out so
+ * much of the catalogue that the store, not the stock, is what changed. Losing
+ * most of the menu to a reworded empty state would be a far louder failure than
+ * leaving a bare section up, so in that case nothing is dropped.
+ *
+ * @param {string} shopUrl
+ * @param {{ label: string, path: string }[]} fetched
+ * @returns {Promise<{ label: string, path: string }[]>}
+ */
+async function withoutEmpty(shopUrl, fetched) {
+  const empty = await findEmpty(shopUrl, fetched);
+  if (!empty.size) return fetched;
+
+  const remaining = fetched.filter((s) => !empty.has(s.path));
+
+  if (remaining.length < MIN_SECTIONS) {
+    console.warn(
+      `⚠ порожніми виглядають ${empty.size} розділів із ${fetched.length} — це більше схоже на зміну в магазині, ніж на залишки. Лишаю меню як є.`,
+    );
+    return fetched;
+  }
+
+  for (const { label, path } of fetched.filter((s) => empty.has(s.path))) {
+    console.log(`· ${label} (${path}) — 0 товарів, на сайті не показуємо`);
+  }
+
+  return remaining;
 }
 
 /**

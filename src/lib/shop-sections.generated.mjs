@@ -7,8 +7,6 @@
 //
 export const SHOP_SECTIONS = [
   { label: "Спортивні костюми", path: "/kostyumy/" },
-  { label: "Спортивні штани", path: "/shtany/" },
-  { label: "Кофти та худі", path: "/verkh/" },
   { label: "Термобілизна", path: "/termobilyzna/" },
   { label: "Костюми casual", path: "/kostiumy-casual/" },
   { label: "Лонгсліви", path: "/lonhslivy/" },

@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 
 import {
   parseSections,
+  looksEmpty,
   validate,
   describeChange,
   rewriteCmsOptions,
@@ -99,6 +100,37 @@ test('refuses an empty or runaway label', () => {
 
 test('an empty parse is refused rather than treated as an empty catalogue', () => {
   assert.ok(validate(parseSections('<div>магазин на техобслуговуванні</div>')).length);
+});
+
+/* -------------------------------------------------------- empty sections */
+
+/** What the store actually serves for /shtany/ and /verkh/ today. */
+const EMPTY_PAGE = '<h1>Спортивні штани</h1><div class="catalog-empty">Немає товарів</div>';
+
+/** What it serves for a stocked one. */
+const STOCKED_PAGE =
+  '<h1>Лонгсліви</h1><div class="catalogCard"><img class="catalogCard-img" src="/a.webp"></div>';
+
+test('recognises the store’s empty section', () => {
+  assert.equal(looksEmpty(EMPTY_PAGE), true);
+  assert.equal(looksEmpty(EMPTY_PAGE.replace('Немає товарів', 'Нет товаров')), true);
+});
+
+test('a stocked section is never read as empty', () => {
+  assert.equal(looksEmpty(STOCKED_PAGE), false);
+});
+
+test('the phrase alone is not enough — a stocked page that mentions it stays', () => {
+  // A filter that narrows to nothing, or a recommendation strip with its own
+  // empty state, must not take the whole section off the site.
+  assert.equal(looksEmpty(STOCKED_PAGE + '<div class="filter-note">Немає товарів</div>'), false);
+});
+
+test('an unrecognisable page counts as not empty, so the section survives', () => {
+  // The failure that matters: Horoshop rewords the empty state and we quietly
+  // drop every section. Anything unfamiliar has to read as "keep it".
+  assert.equal(looksEmpty('<h1>Спортивні штани</h1><p>Тут поки що порожньо</p>'), false);
+  assert.equal(looksEmpty(''), false);
 });
 
 /* ------------------------------------------------------------------ diff */
