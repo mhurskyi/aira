@@ -3,16 +3,12 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
-import ShopLink from '../components/ShopLink.astro';
+import HeroSlider from '../components/HeroSlider.astro';
 import ReviewCard from '../components/ReviewCard.astro';
 import CategoryGrid from '../components/CategoryGrid.astro';
 import CareIcon from '../components/CareIcon.astro';
 import home from '../content/data/home.json';
 import layersData from '../content/data/layers.json';
-// The hero was a stock landscape. This is the store's own photograph of the
-// product the headline is about, and it is portrait, which the layout wants.
-import heroImage from '../assets/categories/kostiumy-casual.webp';
 import layersImage from '../assets/categories/layers.webp';
 
 import { CONTACTS } from '../lib/site.mjs';
@@ -50,29 +46,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
   description={home.seoDescription}
   ogImage="/og/index.png"
 >
-  <!-- 1. Hero. Asymmetric split, four text elements, one CTA. -->
-  <section class="hero">
-    <div class="shell hero__grid">
-      <div class="hero__copy">
-        <div class="hero__mark"><Logo size="xl" eager /></div>
-        <h1>{home.hero.headline}</h1>
-        <p class="hero__sub">{home.hero.subtext}</p>
-        <ShopLink medium="hero" campaign="homepage">{home.hero.ctaLabel}</ShopLink>
-      </div>
-
-      <div class="hero__media">
-        <Image
-          src={heroImage}
-          alt={home.hero.imageAlt}
-          widths={[600, 900, 1200]}
-          sizes="(min-width: 900px) 44vw, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          format="avif"
-        />
-      </div>
-    </div>
-  </section>
+  <HeroSlider />
 
   <!-- 2. Promises. Asymmetric band, the first claim carries more weight. -->
   <section class="section promises" aria-label="Що ми обіцяємо">
@@ -360,67 +334,6 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
 </Base>
 
 <style>
-  /* ------------------------------------------------------------ 1. hero */
-
-  .hero {
-    padding-block: clamp(2rem, 1rem + 4vw, 4rem) 0;
-  }
-
-  .hero__grid {
-    display: grid;
-    gap: clamp(2rem, 1rem + 4vw, 3.5rem);
-    align-items: center;
-  }
-
-  .hero__copy {
-    display: grid;
-    justify-items: start;
-    gap: 0;
-  }
-
-  .hero__mark {
-    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
-  }
-
-  .hero h1 {
-    font-size: var(--fs-display);
-    letter-spacing: -0.03em;
-    margin-bottom: 0.7rem;
-  }
-
-  .hero__sub {
-    font-size: var(--fs-lead);
-    color: var(--text-mute);
-    max-width: 26ch;
-    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.25rem);
-  }
-
-  .hero__media :global(img) {
-    object-position: center top;
-    width: 100%;
-    border-radius: var(--r-card);
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-
-  @media (min-width: 900px) {
-    .hero {
-      padding-block: 3.5rem 1rem;
-    }
-
-    /* Golden-ratio-ish split rather than 50/50. */
-    .hero__grid {
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: clamp(2.5rem, 1rem + 5vw, 5rem);
-      min-height: min(72dvh, 640px);
-    }
-
-    .hero__media :global(img) {
-    object-position: center top;
-      aspect-ratio: 3 / 4;
-    }
-  }
-
   /* -------------------------------------------------------- 2. promises */
 
   .promises__grid {

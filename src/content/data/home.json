@@ -5,7 +5,54 @@
     "headline": "Не перевдягайся.",
     "subtext": "Костюм і термобілизна, у яких минає весь день.",
     "ctaLabel": "До магазину",
-    "imageAlt": "Бордовий спортивний костюм AIRA Zip з бежевими вставками"
+    "slides": [
+      {
+        "name": "Trio",
+        "color": "Графіт",
+        "title": "Не перевдягайся.",
+        "path": "/kostium-triika-aira-trio-hrafit/",
+        "alt": "Графітовий костюм-трійка AIRA з жилеткою",
+        "photos": [
+          "/uploads/hero/DSC04183.webp",
+          "/uploads/hero/DSC04177.webp"
+        ]
+      },
+      {
+        "name": "Teddy",
+        "color": "Молочний",
+        "title": "Високий комір.",
+        "path": "/kurtka-teddy-zi-stiikoiu-molochnyi/",
+        "alt": "Молочна куртка Teddy з високим коміром",
+        "photos": [
+          "/uploads/hero/DSC03095.webp",
+          "/uploads/hero/DSC03206.webp",
+          "/uploads/hero/DSC03123.webp"
+        ]
+      },
+      {
+        "name": "City",
+        "color": "Сіро-бежевий",
+        "title": "Комір на кнопках.",
+        "path": "/kostium-aira-city-siro-bezhevyi/",
+        "alt": "Сіро-бежевий костюм City з коміром-стійкою на кнопках",
+        "photos": [
+          "/uploads/hero/DSC02738.webp",
+          "/uploads/hero/DSC02790.webp"
+        ]
+      },
+      {
+        "name": "Mood",
+        "color": "Помаранчевий",
+        "title": "На повну.",
+        "path": "/sportyvnyi-kostium-aira-mood-pomaranchevyi/",
+        "alt": "Помаранчевий однотонний костюм Mood з капюшоном",
+        "photos": [
+          "/uploads/hero/DSC03963.webp",
+          "/uploads/hero/DSC03983.webp",
+          "/uploads/hero/DSC04004.webp"
+        ]
+      }
+    ]
   },
   "promises": [
     {

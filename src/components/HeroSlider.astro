@@ -1,0 +1,119 @@
+---
+import home from '../content/data/home.json';
+import { shopUrl } from '../lib/site.mjs';
+const { slides, ctaLabel } = home.hero;
+---
+<section class="campaign" aria-label="Колекції AIRA" aria-roledescription="карусель">
+  <div class="stage">
+    {slides.map(({name,color,title,path,alt,photos},i) => {
+      const Heading = i === 0 ? 'h1' : 'h2';
+      return (
+        <article class:list={['frame',{pair:photos.length===2,trio:name==='Trio'}]} inert={i !== 0} aria-label={name+' — '+color}>
+          {photos.map((src,j) => (
+            <img src={src} alt={j ? '' : alt} loading={i ? 'lazy':'eager'} fetchpriority={i || j ? 'low':'high'} />
+          ))}
+          <div class="copy">
+            <span>{name}　/　{color}</span>
+            <Heading>{title}</Heading>
+            <a href={shopUrl({medium:'hero',campaign:name.toLowerCase(),path})} aria-label={ctaLabel+' — '+name+', '+color}>{ctaLabel}　↗</a>
+          </div>
+        </article>
+      );
+    })}
+    <img class="sign" src="/uploads/hero/aira.png" alt="AIRA" width="256" height="256"/>
+  </div>
+  {slides.length>1 && <div class="controls" hidden>
+    <button aria-label="Попередній банер" data-prev>←</button>
+    {slides.map(({name},i)=><button data-index={i} aria-current={i===0?'true':'false'}>{name}</button>)}
+    <button aria-label="Наступний банер" data-next>→</button>
+    <button data-toggle aria-label="Зупинити зміну банерів">Ⅱ</button>
+  </div>}
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.campaign')!;
+  const bar = root.querySelector<HTMLElement>('.controls');
+  if (bar) {
+    const frames = [...root.querySelectorAll<HTMLElement>('.frame')];
+    const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-index]')];
+    const toggle = bar.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    let current = 0;
+    let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    function schedule() {
+      clearTimeout(timer);
+      toggle.textContent = paused ? '▶' : 'Ⅱ';
+      toggle.setAttribute('aria-label', paused ? 'Увімкнути зміну банерів' : 'Зупинити зміну банерів');
+      if (!paused && !document.hidden) timer = window.setTimeout(()=>show(current+1,false),7000);
+    }
+    function show(index:number,manual=true) {
+      paused ||= manual;
+      current=(index+frames.length)%frames.length;
+      frames.forEach((frame,i)=>{
+        frame.inert=i!==current;
+        tabs[i].setAttribute('aria-current',String(i===current));
+      });
+      schedule();
+    }
+    bar.hidden=false;
+    tabs.forEach((tab,i)=>tab.onclick=()=>show(i));
+    bar.querySelector<HTMLButtonElement>('[data-prev]')!.onclick=()=>show(current-1);
+    bar.querySelector<HTMLButtonElement>('[data-next]')!.onclick=()=>show(current+1);
+    toggle.onclick=()=>{paused=!paused;schedule()};
+    root.addEventListener('focusin',e=>{
+      if(e.target instanceof HTMLElement && e.target!==toggle){paused=true;schedule()}
+    });
+    bar.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        show(current+(e.key==='ArrowRight'?1:-1));tabs[current].focus();
+      }
+    });
+    const stage=root.querySelector<HTMLElement>('.stage')!;
+    let start:Touch|undefined;
+    stage.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:undefined;clearTimeout(timer)};
+    stage.ontouchcancel=()=>{start=undefined;schedule()};
+    stage.ontouchend=e=>{
+      if(!start){schedule();return}
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      const dy=e.changedTouches[0].clientY-start.clientY;
+      start=undefined;
+      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) show(current+(dx<0?1:-1));
+      else schedule();
+    };
+    document.addEventListener('visibilitychange',schedule);
+    schedule();
+  }
+</script>
+<style>
+  .stage{position:relative;aspect-ratio:100/42;background:var(--aira-ink);touch-action:pan-y pinch-zoom}
+  .frame{position:absolute;inset:0;display:flex;color:var(--aira-paper);transition:opacity .5s}
+  .frame[inert]{opacity:0;pointer-events:none}
+  .frame img{width:33.33333%;height:100%;object-fit:cover;object-position:50% 10%}
+  .pair img:first-child{width:58%}
+  .pair img:nth-child(2){width:42%;object-position:50% 24%}
+  .trio img:first-child{width:62.5%}
+  .trio img:nth-child(2){width:37.5%;object-position:50% 35%}
+  .frame::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 34%,rgb(0 0 0/.46) 69%,rgb(0 0 0/.72))}
+  .sign{position:absolute;left:4%;top:0;background:var(--aira-cream);width:6vw;height:7vw;object-fit:contain;padding:.45vw;z-index:1}
+  .copy{position:absolute;left:4%;right:4%;bottom:8%;z-index:1}
+  .copy span{font-size:max(11px,.92vw);letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+  .copy :is(h1,h2){font:italic 7vw/1 Georgia,serif;letter-spacing:-.045em;margin:1vw 0 0;max-width:72vw}
+  .copy a{position:absolute;right:0;bottom:.65vw;padding:1.2em 1.9em;border-radius:var(--r-pill);color:var(--aira-ink);background:var(--aira-paper);font-size:max(12px,1vw);font-weight:600;text-decoration:none}
+  .copy a:hover{background:var(--aira-sand)}
+  .controls:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(0px,1.5vw,28px);padding:5px 0;border-bottom:1px solid var(--aira-sand)}
+  button{border:none;cursor:pointer;background:none;min-width:44px;height:44px;padding:0;font-size:18px}
+  [data-index]{font-size:12px;letter-spacing:.09em;text-transform:uppercase;padding:0 6px;border-bottom:2px solid transparent}
+  [aria-current=true]{font-weight:700;border-color:currentColor}
+  button:hover{color:var(--accent-ink)}
+  [data-toggle]{font-size:14px}
+  @media(max-width:680px){
+    .stage{aspect-ratio:100/141}
+    .frame img:first-child{width:100%;object-position:center top}
+    .frame img:not(:first-child){display:none}
+    .copy :is(h1,h2){font-size:9.5vw;max-width:none;margin:3vw 0 5vw}
+    .copy a{position:static;display:inline-block}
+    .sign{width:16vw;height:19vw;padding:1vw}
+    .controls:not([hidden]){gap:0}
+    [data-index]{font-size:clamp(10px,2.9vw,12px);letter-spacing:.03em;padding:0 1vw}
+  }
+  @media(prefers-reduced-motion:reduce){.frame{transition:none}}
+</style>

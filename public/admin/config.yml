@@ -47,10 +47,26 @@ collections:
             label: Перший екран
             widget: object
             fields:
-              - { name: headline, label: Слоган, widget: string }
-              - { name: subtext, label: Підпис (максимум 20 слів), widget: text }
+              - { name: headline, label: Слоган для прев’ю, widget: string }
+              - { name: subtext, label: Підпис для прев’ю, widget: text }
               - { name: ctaLabel, label: Напис на кнопці, widget: string }
-              - { name: imageAlt, label: Опис фото (alt), widget: string }
+              - name: slides
+                label: Банери
+                widget: list
+                min: 1
+                summary: '{{fields.name}} — {{fields.color}}'
+                fields:
+                  - { name: name, label: Колекція, widget: string }
+                  - { name: color, label: Колір, widget: string }
+                  - { name: title, label: Заголовок, widget: string }
+                  - { name: path, label: Шлях товару Horoshop, widget: string, pattern: ['^/[a-z0-9-]+/$', 'Приклад /kostium-aira-city-hrafit/'] }
+                  - { name: alt, label: Опис фото, widget: string }
+                  - name: photos
+                    label: Фото (перше також для телефону)
+                    widget: list
+                    min: 2
+                    max: 3
+                    field: { name: photo, label: Фото, widget: image }
           - name: promises
             label: Три обіцянки
             widget: list
