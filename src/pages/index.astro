@@ -29,9 +29,16 @@ import shotE from '../assets/categories/shubky-ta-teddi.webp';
 import shotF from '../assets/categories/teddy.webp';
 const socialShots = [shotA, shotB, shotC, shotD, shotE, shotF];
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.episode - a.data.episode)
-  .slice(0, 3);
+// The journal block leads with the newest episode of the series and fills
+// the other two cells with the newest guides, so both rubrics stay visible.
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const latestEpisodes = allPosts
+  .filter((post) => post.data.kind === 'series')
+  .sort((a, b) => (b.data.episode ?? 0) - (a.data.episode ?? 0));
+const latestGuides = allPosts
+  .filter((post) => post.data.kind === 'guide')
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+const posts = [...latestEpisodes.slice(0, 1), ...latestGuides.slice(0, 2), ...latestEpisodes.slice(1)].slice(0, 3);
 
 const reviews = (await getCollection('reviews', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -230,7 +237,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
           <div class="journal__head">
             <h2>{home.blog.title}</h2>
             <p class="lede">{home.blog.body}</p>
-            <a class="btn btn--ghost btn--small" href="/blog">Усі серії</a>
+            <a class="btn btn--ghost btn--small" href="/blog">Увесь блог</a>
           </div>
 
           <!-- Cell count follows post count exactly. Three posts get the
@@ -256,7 +263,11 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
                     />
                   )}
                   <div class="post__body">
-                    <p class="post__ep numeral">Серія {post.data.episode} / 15</p>
+                    <p class="post__ep numeral">
+                      {post.data.kind === 'series'
+                        ? `Серія ${post.data.episode} / 15`
+                        : (post.data.topic ?? 'Гід')}
+                    </p>
                     <h3>{post.data.title}</h3>
                     <p class="post__excerpt">{post.data.excerpt}</p>
                   </div>
