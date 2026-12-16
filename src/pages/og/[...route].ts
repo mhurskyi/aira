@@ -33,8 +33,8 @@ const pages: Record<string, { title: string; description: string; tag?: string }
   },
   blog: {
     title: 'СПОРТИВКА',
-    description: 'Історія одягу, який переміг світ. 15 серій.',
-    tag: 'Серіал',
+    description: 'Історія одягу, який переміг світ. 15 серій і практичні гіди.',
+    tag: 'Блог',
   },
 };
 
@@ -42,7 +42,10 @@ for (const post of posts) {
   pages[`blog/${post.id}`] = {
     title: post.data.title,
     description: post.data.excerpt,
-    tag: `Серія ${post.data.episode} / 15`,
+    tag:
+      post.data.kind === 'series'
+        ? `Серія ${post.data.episode} / 15`
+        : (post.data.topic ?? 'Гід'),
   };
 }
 
