@@ -19,7 +19,11 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/admin'),
+      // Only pages meant to be found. /admin is the CMS. /go/ holds the ad
+      // landings: they carry `noindex` and robots.txt disallows them, so
+      // listing one here only earns a "blocked by robots.txt" error in Search
+      // Console. A sitemap says "please index this", which contradicts both.
+      filter: (page) => !page.includes('/admin') && !page.includes('/go/'),
     }),
   ],
 
