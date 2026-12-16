@@ -205,7 +205,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     </div>
   </section>
 
-  <!-- 8. Passport. The one block that explains what the QR on the label does. -->
+  <!-- 8. Passport. The one block that explains what a product passport holds. -->
   <section class="section section--paper passport">
     <div class="shell passport__grid">
       <div data-reveal>
@@ -218,12 +218,14 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
         </a>
       </div>
 
-      <!-- Not a real QR: a label-sized card standing in for the tag itself. -->
+      <!-- A label-sized card standing in for the tag: the numbers it actually prints. -->
       <div class="passport__tag" data-reveal style="--reveal-index:1" aria-hidden="true">
         <span class="passport__tag-brand">AIRA</span>
-        <span class="passport__tag-grid">
-          {Array.from({ length: 36 }, (_, i) => <i data-on={(i * 7) % 5 < 2 ? '' : undefined} />)}
-        </span>
+        <dl class="passport__tag-spec">
+          <div><dt>Склад</dt><dd>80/20</dd></div>
+          <div><dt>Щільність</dt><dd>320 г/м²</dd></div>
+          <div><dt>Усадка</dt><dd>1,8 %</dd></div>
+        </dl>
         <span class="passport__tag-code">aira-classic-320</span>
       </div>
     </div>
@@ -748,8 +750,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     align-items: center;
   }
 
-  /* A label-sized card. The squares are decorative, not a scannable code —
-     printing a fake QR that leads nowhere would be worse than not having one. */
+  /* A label-sized card carrying the same three numbers the sewn-in tag prints. */
   .passport__tag {
     display: grid;
     justify-items: center;
@@ -768,21 +769,35 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     letter-spacing: 0.08em;
   }
 
-  .passport__tag-grid {
+  .passport__tag-spec {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 3px;
+    gap: 0.55rem;
     width: 100%;
-    aspect-ratio: 1;
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
 
-  .passport__tag-grid i {
-    background: var(--aira-cream-2);
-    border-radius: 1px;
+  .passport__tag-spec > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
-  .passport__tag-grid i[data-on] {
-    background: var(--aira-ink);
+  .passport__tag-spec dt {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .passport__tag-spec dd {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: 1.05rem;
+    color: var(--aira-ink);
   }
 
   .passport__tag-code {

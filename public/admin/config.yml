@@ -309,7 +309,7 @@ collections:
       - name: model
         label: Слаг моделі
         widget: string
-        hint: Стає адресою /passport/слаг. Саме її кодуємо в QR на бирці.
+        hint: Стає адресою /passport/слаг. Після публікації не змінюйте — посилання зламається.
       - { name: title, label: Назва, widget: string }
       - { name: category, label: Категорія, widget: string }
       - { name: summary, label: Короткий опис, widget: text }
