@@ -26,8 +26,8 @@ const pages: Record<string, { title: string; description: string; tag?: string }
     tag: 'AIRA LAYERS',
   },
   reviews: {
-    title: 'Відгуки покупців',
-    description: 'Фото і відео від людей, які носять AIRA.',
+    title: 'Відгуки AIRA',
+    description: 'Приклади про посадку, догляд і примірку.',
     tag: 'Відгуки',
   },
   blog: {

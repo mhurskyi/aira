@@ -46,6 +46,7 @@ const reviews = defineCollection({
      */
     name: z.string().optional(),
     city: z.string().optional(),
+    exampleTopic: z.string().optional(),
     kind: z.enum(['photo', 'video']).default('photo'),
     /** Image for photo reviews, poster frame for video reviews. */
     image: imagePath,

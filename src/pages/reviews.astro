@@ -11,11 +11,11 @@ const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort
 
 // Only real entries carry a city. The examples do not, so the line disappears
 // on its own until there is something true to put in it.
-const cities = [...new Set(reviews.map((review) => review.data.city).filter(Boolean))];
+const cities = [...new Set(reviews.map((review) => !review.data.exampleTopic && review.data.city).filter(Boolean))];
 ---
 
 <Base
-  title="Відгуки покупців"
+  title="Відгуки AIRA"
   description="Розмір, довжина, прання: приклади питань, через які проходить костюм. Справжні відгуки покупців з'являться тут."
   ogImage="/og/reviews.png"
 >
@@ -23,13 +23,12 @@ const cities = [...new Set(reviews.map((review) => review.data.city).filter(Bool
     <div class="shell head__inner">
       <h1>Відгуки</h1>
       <p class="lede">
-        Поки це приклади, написані нами: розмір, довжина, прання. Коли надійдуть відгуки
-        покупців, вони стануть на це місце, і ми не просимо нікого переписувати текст.
+        Картки з позначкою «Приклад» містять вигадані історії та портрети, створені за допомогою ШІ.
       </p>
       {
         cities.length > 0 && (
           <p class="head__cities">
-            {reviews.length} відгуків, міста: {cities.join(', ')}
+            Міста покупців: {cities.join(', ')}
           </p>
         )
       }

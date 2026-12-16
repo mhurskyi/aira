@@ -384,6 +384,7 @@ collections:
       # be named. Empty means the card simply shows no signature line.
       - { name: name, label: Ім'я, widget: string, required: false }
       - { name: city, label: Місто, widget: string, required: false }
+      - { name: exampleTopic, label: Тема вигаданого прикладу, widget: string, required: false, hint: Для справжнього відгуку залиште порожнім. }
       - name: kind
         label: Тип
         widget: select

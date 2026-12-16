@@ -1,6 +1,7 @@
 ---
 interface Props {
   review: {
+    exampleTopic?: string;
     name?: string;
     city?: string;
     kind: 'photo' | 'video';
@@ -19,6 +20,12 @@ const isVideo = review.kind === 'video' && review.videoUrl;
 ---
 
 <figure class:list={['voice', wide && 'voice--wide']}>
+  {review.exampleTopic ? (
+    <div class="profile">
+      <img src={review.image} alt={review.imageAlt} width="76" height="76" loading="lazy" />
+      <div><strong>{review.exampleTopic}</strong><span>Приклад · ШІ-портрет</span></div>
+    </div>
+  ) : (
   <div class="voice__media">
     {
       isVideo ? (
@@ -44,11 +51,12 @@ const isVideo = review.kind === 'video' && review.videoUrl;
       )
     }
   </div>
+  )}
 
   <figcaption class="voice__body">
     <blockquote class="voice__quote">{review.quote}</blockquote>
     {
-      (review.name || review.city) && (
+      !review.exampleTopic && (review.name || review.city) && (
         <p class="voice__who">
           {review.name && <span class="voice__name">{review.name}</span>}
           {review.city && <span class="voice__city">{review.city}</span>}
@@ -64,7 +72,7 @@ const isVideo = review.kind === 'video' && review.videoUrl;
     margin: 0;
     display: grid;
     grid-template-rows: auto 1fr;
-    width: 15.5rem;
+    width: min(85vw, 20rem);
     flex: none;
     scroll-snap-align: start;
     background: var(--aira-white);
@@ -73,6 +81,27 @@ const isVideo = review.kind === 'video' && review.videoUrl;
     overflow: hidden;
   }
 
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1.25rem 1.1rem .25rem;
+  }
+  .profile img {
+    border-radius: 50%;
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .profile strong { font-size: .93rem; }
+  .profile span { display:block; margin-top:.25rem; font-size:.75rem; color:var(--text-mute); }
+  .profile + .voice__body { display:flex; flex-direction:column; gap:1rem; }
+  .profile + .voice__body .voice__quote { display:block; font-size:.95rem; }
+  .profile + .voice__body .voice__product {
+    margin-top:auto;
+    padding-top:.8rem;
+    border-top:1px solid var(--border);
+  }
   .voice--wide {
     width: auto;
   }
