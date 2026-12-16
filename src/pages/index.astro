@@ -208,33 +208,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     </div>
   </section>
 
-  <!-- 8. Passport. The one block that explains what a product passport holds. -->
-  <section class="section section--paper passport">
-    <div class="shell passport__grid">
-      <div data-reveal>
-        <p class="eyebrow">{home.passport.eyebrow}</p>
-        <h2>{home.passport.title}</h2>
-        <p class="lede">{home.passport.body}</p>
-        <a class="btn btn--primary" href="/passport/aira-classic-320">
-          <span class="btn__dot" aria-hidden="true"></span>
-          {home.passport.ctaLabel}
-        </a>
-      </div>
-
-      <!-- A label-sized card standing in for the tag: the numbers it actually prints. -->
-      <div class="passport__tag" data-reveal style="--reveal-index:1" aria-hidden="true">
-        <span class="passport__tag-brand">AIRA</span>
-        <dl class="passport__tag-spec">
-          <div><dt>Склад</dt><dd>80/20</dd></div>
-          <div><dt>Щільність</dt><dd>320 г/м²</dd></div>
-          <div><dt>Усадка</dt><dd>1,8 %</dd></div>
-        </dl>
-        <span class="passport__tag-code">aira-classic-320</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 9. Blog. Editorial bento, exactly three cells for three posts. -->
+  <!-- 8. Blog. Editorial bento, exactly three cells for three posts. -->
   {
     posts.length > 0 && (
       <section class="section section--tint journal">
@@ -285,7 +259,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     )
   }
 
-  <!-- 10. Reviews. Horizontal scroll rail, a layout family used nowhere else. -->
+  <!-- 9. Reviews. Horizontal scroll rail, a layout family used nowhere else. -->
   {
     reviews.length > 0 && (
       <section class="section voices">
@@ -310,7 +284,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     )
   }
 
-  <!-- 11. Instagram. A closing handoff, not an embed: no third-party script. -->
+  <!-- 10. Instagram. A closing handoff, not an embed: no third-party script. -->
   <section class="section section--tint social">
     <div class="shell social__grid">
       <div data-reveal>
@@ -745,72 +719,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     color: var(--text-mute);
   }
 
-  /* ---------------------------------------------------- 8. passport */
-
-  .passport__grid {
-    display: grid;
-    gap: 2.5rem;
-    align-items: center;
-  }
-
-  /* A label-sized card carrying the same three numbers the sewn-in tag prints. */
-  .passport__tag {
-    display: grid;
-    justify-items: center;
-    gap: 0.9rem;
-    width: min(15rem, 70%);
-    padding: 1.4rem 1.2rem;
-    background: var(--aira-white);
-    border: 1px solid var(--border);
-    border-radius: var(--r-card);
-    box-shadow: var(--shadow-lift);
-  }
-
-  .passport__tag-brand {
-    font-family: var(--ff-display);
-    font-size: 1.4rem;
-    letter-spacing: 0.08em;
-  }
-
-  .passport__tag-spec {
-    display: grid;
-    gap: 0.55rem;
-    width: 100%;
-    margin: 0;
-    padding: 0.9rem 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .passport__tag-spec > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .passport__tag-spec dt {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--ls-caps);
-    text-transform: uppercase;
-    color: var(--text-faint);
-  }
-
-  .passport__tag-spec dd {
-    margin: 0;
-    font-family: var(--ff-display);
-    font-size: 1.05rem;
-    color: var(--aira-ink);
-  }
-
-  .passport__tag-code {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--ls-caps);
-    text-transform: uppercase;
-    color: var(--text-faint);
-  }
-
-  /* ------------------------------------------------------ 11. social */
+  /* ------------------------------------------------------ 10. social */
 
   .social__grid {
     display: grid;
@@ -844,7 +753,6 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
 
   @media (min-width: 900px) {
     .about__grid,
-    .passport__grid,
     .social__grid {
       grid-template-columns: 1fr 1fr;
       gap: 4rem;
@@ -853,10 +761,6 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     .about__grid {
       grid-template-columns: 1fr 1.05fr;
       align-items: center;
-    }
-
-    .passport__tag {
-      justify-self: center;
     }
   }
 </style>

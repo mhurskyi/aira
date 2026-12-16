@@ -36,54 +36,6 @@ const blog = defineCollection({
   }),
 });
 
-const passports = defineCollection({
-  loader: glob({ base: './src/content/passports', pattern: '**/*.md' }),
-  schema: z.object({
-    model: z.string(),
-    title: z.string(),
-    category: z.string(),
-    summary: z.string(),
-    composition: z
-      .array(z.object({ material: z.string(), percent: z.number() }))
-      .min(1),
-    densityGsm: z.number(),
-    weave: z.string(),
-    factory: z.string(),
-    factoryCity: z.string(),
-    productionPhotos: z
-      .array(z.object({ src: imagePath, alt: z.string().default('') }))
-      .default([]),
-    shrinkage: z.object({
-      protocol: z.string(),
-      washes: z.number(),
-      temperatureC: z.number(),
-      resultPercent: z.number(),
-      testedOn: z.coerce.date().optional(),
-    }),
-    care: z
-      .array(
-        z.object({
-          symbol: z.enum([
-            'wash-30',
-            'wash-40',
-            'no-bleach',
-            'no-tumble',
-            'tumble-low',
-            'iron-low',
-            'iron-mid',
-            'no-iron',
-            'no-dryclean',
-            'dryclean',
-          ]),
-          text: z.string(),
-        }),
-      )
-      .default([]),
-    shopPath: z.string().default('/'),
-    draft: z.boolean().default(false),
-  }),
-});
-
 const reviews = defineCollection({
   loader: glob({ base: './src/content/reviews', pattern: '**/*.md' }),
   schema: z.object({
@@ -129,4 +81,4 @@ const landings = defineCollection({
   }),
 });
 
-export const collections = { blog, passports, reviews, landings };
+export const collections = { blog, reviews, landings };

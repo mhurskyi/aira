@@ -5,9 +5,8 @@ import home from '../../content/data/home.json';
 import sizes from '../../content/data/sizes.json';
 import { BRAND } from '../../lib/site.mjs';
 
-const [posts, passports, landings] = await Promise.all([
+const [posts, landings] = await Promise.all([
   getCollection('blog', ({ data }) => !data.draft),
-  getCollection('passports', ({ data }) => !data.draft),
   getCollection('landings', ({ data }) => !data.draft),
 ]);
 
@@ -46,14 +45,6 @@ for (const post of posts) {
       post.data.kind === 'series'
         ? `Серія ${post.data.episode} / 15`
         : (post.data.topic ?? 'Гід'),
-  };
-}
-
-for (const passport of passports) {
-  pages[`passport/${passport.data.model}`] = {
-    title: passport.data.title,
-    description: `${passport.data.densityGsm} г/м². Усадка ${passport.data.shrinkage.resultPercent}%.`,
-    tag: 'Паспорт виробу',
   };
 }
 
