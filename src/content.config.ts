@@ -13,10 +13,15 @@ const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.md' }),
   schema: z.object({
     title: z.string(),
-    episode: z.number().int().min(1).max(15),
+    /** `series` is an episode of СПОРТИВКА, `guide` is a standalone practical article. */
+    kind: z.enum(['series', 'guide']).default('series'),
+    /** Episode number. Required for `series`, unused for `guide`. */
+    episode: z.number().int().min(1).max(15).optional(),
+    /** Short rubric label for guides, e.g. «Тканини». */
+    topic: z.string().optional(),
     excerpt: z.string(),
-    /** The cliffhanger printed on the "next episode" card. */
-    teaser: z.string(),
+    /** The cliffhanger printed on the "next episode" card. Series only. */
+    teaser: z.string().default(''),
     publishDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     cover: imagePath.optional(),
@@ -25,6 +30,9 @@ const blog = defineCollection({
     ctaLabel: z.string().default('Обрати костюм у магазині'),
     ctaPath: z.string().default('/'),
     draft: z.boolean().default(false),
+  }).refine((data) => data.kind !== 'series' || data.episode !== undefined, {
+    message: 'Серія мусить мати номер (episode).',
+    path: ['episode'],
   }),
 });
 
