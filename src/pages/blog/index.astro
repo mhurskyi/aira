@@ -3,11 +3,18 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SeriesProgress from '../../components/SeriesProgress.astro';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.episode - b.data.episode,
-);
+const entries = await getCollection('blog', ({ data }) => !data.draft);
 
-const published = posts.map((post) => post.data.episode);
+const posts = entries
+  .filter((post) => post.data.kind === 'series')
+  .sort((a, b) => (a.data.episode ?? 0) - (b.data.episode ?? 0));
+
+// Standalone practical articles, newest first.
+const guides = entries
+  .filter((post) => post.data.kind === 'guide')
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+
+const published = posts.map((post) => post.data.episode as number);
 const latest = posts[posts.length - 1];
 const total = 15;
 const upcoming = Array.from({ length: total }, (_, index) => index + 1).filter(
@@ -30,7 +37,8 @@ const formatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'lon
         П'ятнадцять серій про річ, яку придумали, щоб не змерзнути між забігами, а закінчилось тим, що
         в ній ходять на роботу.
       </p>
-      {latest && <SeriesProgress current={latest.data.episode} published={published} />}
+      {latest && <SeriesProgress current={latest.data.episode as number} published={published} />}
+      {guides.length > 0 && <a class="head__jump" href="#guides">Практичні гіди: {guides.length}</a>}
     </div>
   </section>
 
@@ -85,6 +93,43 @@ const formatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'lon
       }
     </div>
   </section>
+
+  {
+    guides.length > 0 && (
+      <section class="section guides" id="guides">
+        <div class="shell">
+          <div class="guides__head">
+            <h2>Практика</h2>
+            <p class="lede">Як читати склад, з чим носити і скільки шарів вдягати. Без історії, тільки те, що знадобиться завтра зранку.</p>
+          </div>
+          <ul class="guides__grid">
+            {guides.map((post, index) => (
+              <li data-reveal style={`--reveal-index:${index % 3}`}>
+                <a class="gcard" href={`/blog/${post.id}`}>
+                  {post.data.cover && (
+                    <img
+                      class="gcard__img"
+                      src={post.data.cover}
+                      alt={post.data.coverAlt}
+                      width="1400"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <span class="gcard__body">
+                    <span class="gcard__topic">{post.data.topic ?? 'Гід'}</span>
+                    <span class="gcard__title">{post.data.title}</span>
+                    <span class="gcard__excerpt">{post.data.excerpt}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -103,6 +148,86 @@ const formatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'lon
     font-family: var(--ff-display);
     font-size: clamp(1.1rem, 1rem + 0.8vw, 1.6rem);
     color: var(--text-mute);
+  }
+
+  .head__jump {
+    justify-self: start;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+
+  .guides__head {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 46rem;
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .guides__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .gcard {
+    display: grid;
+    align-content: start;
+    height: 100%;
+    background: var(--aira-white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    overflow: hidden;
+    text-decoration: none;
+    transition:
+      transform var(--t-state) var(--ease-fluid),
+      box-shadow var(--t-state) var(--ease-out);
+  }
+
+  .gcard:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .gcard__img {
+    width: 100%;
+    aspect-ratio: 14 / 9;
+    object-fit: cover;
+  }
+
+  .gcard__body {
+    display: grid;
+    gap: 0.5rem;
+    padding: clamp(1.1rem, 0.9rem + 1vw, 1.6rem);
+  }
+
+  .gcard__topic {
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  .gcard__title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .gcard__excerpt {
+    font-size: var(--fs-small);
+    color: var(--text-mute);
+  }
+
+  @media (min-width: 760px) {
+    .guides__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
   }
 
   .list {
