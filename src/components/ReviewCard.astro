@@ -100,6 +100,16 @@ const isVideo = review.kind === 'video' && review.videoUrl;
     overflow: hidden;
   }
 
+  /* The clamp above is for the rail on the landing page. On /reviews the whole
+     point is to read the thing, and a real review often runs past three lines,
+     so the wide card shows all of it. */
+  .voice--wide .voice__quote {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    overflow: visible;
+  }
+
   .voice__who {
     display: flex;
     flex-wrap: wrap;

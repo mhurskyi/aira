@@ -613,9 +613,22 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   }
 
+  /* The rail runs edge to edge so cards can bleed off the right, but it has
+     to START where the heading above it starts. Past --page-max that is the
+     shell's own inset, not the gutter: with a plain gutter the row sat 243px
+     to the left of its own heading on a 1900px screen. Percentages here
+     resolve against the rail, so this follows the shell without 100vw and
+     its scrollbar error. */
+  .voices {
+    --rail-inset: calc(max(0px, (100% - var(--page-max)) / 2) + var(--gutter));
+  }
+
   .voices__rail {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    /* Snap to the content column. Without this the snap pulls the first card
+       flush against the screen edge and cancels the track's own padding. */
+    scroll-padding-inline-start: var(--rail-inset);
     scrollbar-width: thin;
     padding-bottom: 1rem;
   }
@@ -623,7 +636,8 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
   .voices__track {
     display: flex;
     gap: 1rem;
-    padding-inline: var(--gutter);
+    padding-inline-start: var(--rail-inset);
+    padding-inline-end: var(--gutter);
     width: max-content;
   }
 
