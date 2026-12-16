@@ -27,9 +27,14 @@ public_folder: /uploads
 publish_mode: editorial_workflow
 locale: uk
 
-media_library:
-  config:
-    max_file_size: 4000000 # 4 MB. Bigger files slow the page down.
+# A top-level `media_library:` is ONLY for registering an external library
+# (uploadcare, cloudinary): its schema requires `name`, and Decap then calls
+# `getMediaLibrary(name)` and fails with "Missing external media library" if
+# nothing is registered under it. This repository uses the built-in library
+# (media_folder above), so the block must not be here at all — while it was,
+# /admin died at boot with "Error loading the CMS configuration". The 4 MB cap
+# it was meant to set is read per file/image field, so it now sits on each of
+# them as `media_library: { config: { max_file_size } }`.
 
 collections:
   # --------------------------------------------------------------- singletons
@@ -40,6 +45,16 @@ collections:
         label: Головна сторінка
         file: src/content/data/home.json
         format: json
+        # Fields below follow the order the blocks appear on the page, which is
+        # also the key order of home.json, so a save here leaves the file as it
+        # is. Every key is editable except `catalog.ctaLabel`: index.astro does
+        # not render it (the catalogue section ends with CategoryGrid, there is
+        # no button), so a field for it would change nothing. That key is still
+        # safe — Decap keeps keys with no matching field: lib/serializeEntryValues
+        # merges the serialized fields onto the full value map, and formats/json
+        # re-appends unknown keys. True across the whole `^3.8.4` range pinned in
+        # index.html (checked 3.9.0 and 3.22.0) and confirmed by round-tripping
+        # this file through that code. Checked 2026-12-16; no need to re-check.
         fields:
           - { name: seoTitle, label: SEO заголовок, widget: string }
           - { name: seoDescription, label: SEO опис, widget: text }
@@ -66,7 +81,7 @@ collections:
                     widget: list
                     min: 2
                     max: 3
-                    field: { name: photo, label: Фото, widget: image }
+                    field: { name: photo, label: Фото, widget: image, media_library: { config: { max_file_size: 4000000 } } }
           - name: promises
             label: Три обіцянки
             widget: list
@@ -76,18 +91,67 @@ collections:
               - { name: figure, label: Цифра або знак, widget: string }
               - { name: title, label: Заголовок, widget: string }
               - { name: body, label: Текст, widget: text }
-          - name: layers
-            label: Блок AIRA LAYERS
+          - name: catalog
+            label: Блок каталогу
             widget: object
+            hint: Під текстом автоматично виводяться розділи магазину.
             fields:
               - { name: eyebrow, label: Надзаголовок, widget: string }
               - { name: title, label: Заголовок, widget: string }
               - { name: body, label: Текст, widget: text }
+          - name: about
+            label: Блок «Про нас»
+            widget: object
+            fields:
+              - { name: eyebrow, label: Надзаголовок, widget: string }
+              - { name: title, label: Заголовок, widget: string }
+              - name: body
+                label: Абзаци
+                widget: list
+                min: 1
+                field: { name: paragraph, label: Абзац, widget: text }
               - { name: ctaLabel, label: Напис на кнопці, widget: string }
           - name: size
             label: Блок калькулятора розміру
             widget: object
             fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+          - name: care
+            label: Блок догляду
+            widget: object
+            fields:
+              - { name: eyebrow, label: Надзаголовок, widget: string }
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - name: items
+                label: Символи з бирки
+                widget: list
+                min: 1
+                summary: '{{fields.text}}'
+                fields:
+                  - name: symbol
+                    label: Значок
+                    widget: select
+                    hint: Значок із набору Tabler. Підпис поруч несе зміст, значок лише ілюструє.
+                    options:
+                      - { label: Прання при 30 °C, value: wash-30 }
+                      - { label: Прання при 40 °C, value: wash-40 }
+                      - { label: Не відбілювати, value: no-bleach }
+                      - { label: Не сушити в машині, value: no-tumble }
+                      - { label: Сушіння в машині, низька температура, value: tumble-low }
+                      - { label: Прасувати при низькій температурі, value: iron-low }
+                      - { label: Прасувати при середній температурі, value: iron-mid }
+                      - { label: Не прасувати, value: no-iron }
+                      - { label: Хімчистка заборонена, value: no-dryclean }
+                      - { label: Хімчистка дозволена, value: dryclean }
+                  - { name: text, label: Підпис, widget: string }
+          - name: layers
+            label: Блок AIRA LAYERS
+            widget: object
+            fields:
+              - { name: eyebrow, label: Надзаголовок, widget: string }
               - { name: title, label: Заголовок, widget: string }
               - { name: body, label: Текст, widget: text }
               - { name: ctaLabel, label: Напис на кнопці, widget: string }
@@ -101,6 +165,15 @@ collections:
             label: Блок відгуків
             widget: object
             fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: body, label: Текст, widget: text }
+              - { name: ctaLabel, label: Напис на кнопці, widget: string }
+          - name: instagram
+            label: Блок Instagram
+            widget: object
+            hint: Адреса профілю і нік беруться з CONTACTS у src/lib/site.mjs, не звідси.
+            fields:
+              - { name: eyebrow, label: Надзаголовок, widget: string }
               - { name: title, label: Заголовок, widget: string }
               - { name: body, label: Текст, widget: text }
               - { name: ctaLabel, label: Напис на кнопці, widget: string }
@@ -241,7 +314,7 @@ collections:
         hint: Друкується внизу ПОПЕРЕДНЬОЇ серії як «Далі».
       - { name: publishDate, label: Дата публікації, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
       - { name: updatedDate, label: Дата оновлення, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true, required: false }
-      - { name: cover, label: Обкладинка, widget: image, required: false }
+      - { name: cover, label: Обкладинка, widget: image, required: false, media_library: { config: { max_file_size: 4000000 } } }
       - { name: coverAlt, label: Опис обкладинки (alt), widget: string, required: false, default: '' }
       - { name: ctaLabel, label: Напис на кнопці внизу, widget: string, default: Обрати костюм у магазині }
       - name: ctaPath
@@ -278,7 +351,7 @@ collections:
       - { name: excerpt, label: Анонс, widget: text, hint: Показується у списку і в соцмережах }
       - { name: publishDate, label: Дата публікації, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
       - { name: updatedDate, label: Дата оновлення, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true, required: false }
-      - { name: cover, label: Обкладинка, widget: image, required: false }
+      - { name: cover, label: Обкладинка, widget: image, required: false, media_library: { config: { max_file_size: 4000000 } } }
       - { name: coverAlt, label: Опис обкладинки (alt), widget: string, required: false, default: '' }
       - { name: ctaLabel, label: Напис на кнопці внизу, widget: string, default: Обрати костюм у магазині }
       - name: ctaPath
@@ -315,13 +388,14 @@ collections:
         options:
           - { label: Фото, value: photo }
           - { label: Відео, value: video }
-      - { name: image, label: 'Фото (для відео: кадр-обкладинка)', widget: image }
+      - { name: image, label: 'Фото (для відео: кадр-обкладинка)', widget: image, media_library: { config: { max_file_size: 4000000 } } }
       - { name: imageAlt, label: Опис фото (alt), widget: string, required: false, default: '' }
       - name: videoUrl
         label: Файл відео
         widget: file
         required: false
         hint: Заповнюйте тільки якщо тип «Відео».
+        media_library: { config: { max_file_size: 4000000 } }
       - { name: quote, label: Текст відгуку, widget: text, hint: 'Максимум три рядки на картці, довше обрізається' }
       - { name: product, label: Що саме купили, widget: string, required: false }
       - { name: date, label: Дата, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
@@ -341,8 +415,8 @@ collections:
       - { name: title, label: Назва (для вас і для title сторінки), widget: string }
       - { name: headline, label: Заголовок на сторінці, widget: string }
       - { name: subhead, label: Підзаголовок, widget: text }
-      - { name: videoUrl, label: Відео, widget: file, required: false }
-      - { name: poster, label: 'Картинка (або кадр-обкладинка відео)', widget: image, required: false }
+      - { name: videoUrl, label: Відео, widget: file, required: false, media_library: { config: { max_file_size: 4000000 } } }
+      - { name: poster, label: 'Картинка (або кадр-обкладинка відео)', widget: image, required: false, media_library: { config: { max_file_size: 4000000 } } }
       - { name: posterAlt, label: Опис картинки (alt), widget: string, required: false, default: '' }
       - name: points
         label: Три аргументи
