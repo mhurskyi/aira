@@ -39,8 +39,13 @@ const blog = defineCollection({
 const reviews = defineCollection({
   loader: glob({ base: './src/content/reviews', pattern: '**/*.md' }),
   schema: z.object({
-    name: z.string(),
-    city: z.string(),
+    /**
+     * Both optional: an entry nobody really sent must not carry an invented
+     * person's name, and a buyer who sends one may not want to be named.
+     * The card shows the line only when there is something to show.
+     */
+    name: z.string().optional(),
+    city: z.string().optional(),
     kind: z.enum(['photo', 'video']).default('photo'),
     /** Image for photo reviews, poster frame for video reviews. */
     image: imagePath,

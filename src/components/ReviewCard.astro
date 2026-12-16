@@ -1,8 +1,8 @@
 ---
 interface Props {
   review: {
-    name: string;
-    city: string;
+    name?: string;
+    city?: string;
     kind: 'photo' | 'video';
     image: string;
     imageAlt: string;
@@ -30,12 +30,12 @@ const isVideo = review.kind === 'video' && review.videoUrl;
           playsinline
           width="800"
           height="1000"
-          aria-label={`Відеовідгук, ${review.name}`}
+          aria-label={review.name ? `Відеовідгук, ${review.name}` : 'Відеовідгук'}
         />
       ) : (
         <img
           src={review.image}
-          alt={review.imageAlt || `Фото від покупця ${review.name}`}
+          alt={review.imageAlt || (review.name ? `Фото від покупця ${review.name}` : 'Фото одягу AIRA')}
           width="800"
           height="1000"
           loading="lazy"
@@ -47,10 +47,14 @@ const isVideo = review.kind === 'video' && review.videoUrl;
 
   <figcaption class="voice__body">
     <blockquote class="voice__quote">{review.quote}</blockquote>
-    <p class="voice__who">
-      <span class="voice__name">{review.name}</span>
-      <span class="voice__city">{review.city}</span>
-    </p>
+    {
+      (review.name || review.city) && (
+        <p class="voice__who">
+          {review.name && <span class="voice__name">{review.name}</span>}
+          {review.city && <span class="voice__city">{review.city}</span>}
+        </p>
+      )
+    }
     {review.product && <p class="voice__product">{review.product}</p>}
   </figcaption>
 </figure>

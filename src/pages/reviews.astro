@@ -9,7 +9,9 @@ const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
-const cities = [...new Set(reviews.map((review) => review.data.city))];
+// Only real entries carry a city. The examples do not, so the line disappears
+// on its own until there is something true to put in it.
+const cities = [...new Set(reviews.map((review) => review.data.city).filter(Boolean))];
 ---
 
 <Base
@@ -27,7 +29,7 @@ const cities = [...new Set(reviews.map((review) => review.data.city))];
       {
         cities.length > 0 && (
           <p class="head__cities">
-            {reviews.length} прикладів, міста: {cities.join(', ')}
+            {reviews.length} відгуків, міста: {cities.join(', ')}
           </p>
         )
       }

@@ -376,11 +376,14 @@ collections:
     folder: src/content/reviews
     create: true
     slug: '{{slug}}'
-    summary: '{{name}}, {{city}}'
-    sortable_fields: [date, name]
+    summary: '{{quote}}'
+    sortable_fields: [date]
     fields:
-      - { name: name, label: Ім'я, widget: string }
-      - { name: city, label: Місто, widget: string }
+      # Both optional on purpose. An entry nobody really sent must not carry an
+      # invented person's name, and a buyer who does send one may prefer not to
+      # be named. Empty means the card simply shows no signature line.
+      - { name: name, label: Ім'я, widget: string, required: false }
+      - { name: city, label: Місто, widget: string, required: false }
       - name: kind
         label: Тип
         widget: select
