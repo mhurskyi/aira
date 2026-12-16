@@ -14,9 +14,11 @@ import layersImage from '../assets/categories/layers.webp';
 import { CONTACTS } from '../lib/site.mjs';
 
 // The about collage uses the store's own photography rather than placeholders,
-// because these two are the products the block is actually talking about.
-import aboutTall from '../assets/categories/kostyumy.webp';
-import aboutShort from '../assets/categories/termobilyzna.webp';
+// because these two are the products the block is actually talking about: the
+// casual three-piece and the snap-button stand collar. They live in their own
+// folder so that swapping a catalogue cover cannot quietly change this block.
+import aboutTall from '../assets/about/casual-triika.webp';
+import aboutShort from '../assets/about/komir-stiika.webp';
 
 // Six frames standing in for the feed. Deliberately not an Instagram embed:
 // that is a third-party script, a consent banner and a chunk of the budget,
@@ -97,7 +99,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
         <figure class="about__shot about__shot--tall">
           <Image
             src={aboutTall}
-            alt="Спортивний костюм AIRA"
+            alt="Костюм-трійка AIRA casual: жакет, футболка і штани"
             widths={[320, 520, 760]}
             sizes="(min-width: 900px) 26vw, 52vw"
             loading="lazy"
@@ -107,7 +109,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
         <figure class="about__shot about__shot--short">
           <Image
             src={aboutShort}
-            alt="Термобілизна AIRA"
+            alt="Комір-стійка на кнопках, костюм AIRA City"
             widths={[260, 420, 600]}
             sizes="(min-width: 900px) 20vw, 42vw"
             loading="lazy"
