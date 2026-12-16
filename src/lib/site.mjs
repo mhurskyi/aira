@@ -1,8 +1,10 @@
 // Single source of truth for anything that changes when the domains move.
-// The store leaves Horoshop for shop.wearaira.com later; only SHOP_URL changes.
+// The store still runs on Horoshop, but under our own name since 2026-12-16.
+// Its old address, shop711401.horoshop.ua, is gone: it answers 404 on every
+// path, with no redirect, so nothing may point at it any more.
 
 export const SITE_URL = 'https://wearaira.com';
-export const SHOP_URL = 'https://shop711401.horoshop.ua';
+export const SHOP_URL = 'https://shop.wearaira.com';
 
 export const BRAND = {
   // Wordmark used in the interface, matching the store.
