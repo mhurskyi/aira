@@ -34,12 +34,24 @@ export const CONTACTS = {
  */
 export { SHOP_SECTIONS } from './shop-sections.generated.mjs';
 
+/**
+ * Reviews are off since 2026-12-17: all six entries are invented examples, and
+ * a shop with nothing but made-up reviews reads worse than a shop with none.
+ *
+ * This single flag hides the rail on the landing page and the nav link. The
+ * page itself is parked at `src/pages/_reviews.astro`, which the router skips,
+ * so it is out of the build and out of the sitemap too. To bring reviews back:
+ * set this to true and rename that file to `reviews.astro`. Nothing else moved,
+ * and the entries in `src/content/reviews` are untouched.
+ */
+export const SHOW_REVIEWS = false;
+
 export const NAV = [
   { label: 'Розмір', href: '/size' },
   { label: 'Шари', href: '/layers' },
   { label: 'Блог', href: '/blog' },
   { label: 'Таблиця', href: '/sizes' },
-  { label: 'Відгуки', href: '/reviews' },
+  ...(SHOW_REVIEWS ? [{ label: 'Відгуки', href: '/reviews' }] : []),
 ];
 
 /**

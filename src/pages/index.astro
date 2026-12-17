@@ -11,7 +11,7 @@ import home from '../content/data/home.json';
 import layersData from '../content/data/layers.json';
 import layersImage from '../assets/categories/layers.webp';
 
-import { CONTACTS } from '../lib/site.mjs';
+import { CONTACTS, SHOW_REVIEWS } from '../lib/site.mjs';
 
 // The about collage uses the store's own photography rather than placeholders,
 // because these two are the products the block is actually talking about: the
@@ -43,9 +43,12 @@ const latestGuides = allPosts
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
 const posts = [...latestEpisodes.slice(0, 1), ...latestGuides.slice(0, 2), ...latestEpisodes.slice(1)].slice(0, 3);
 
-const reviews = (await getCollection('reviews', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 6);
+// SHOW_REVIEWS is the switch; see src/lib/site.mjs for why it is off.
+const reviews = SHOW_REVIEWS
+  ? (await getCollection('reviews', ({ data }) => !data.draft))
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+      .slice(0, 6)
+  : [];
 
 // One sample band so the teaser shows the real output shape, not a mock.
 const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersData.bands[0];
@@ -285,7 +288,11 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
   }
 
   <!-- 10. Instagram. A closing handoff, not an embed: no third-party script. -->
-  <section class="section section--tint social">
+  {/* The page alternates tinted and plain bands. The reviews rail was the plain
+      one between the blog and this block, so with reviews off the tint has to
+      come off here too, or the last 1400px of the page read as one slab. The
+      flag puts it back together with the rail. */}
+  <section class:list={['section', SHOW_REVIEWS && 'section--tint', 'social']}>
     <div class="shell social__grid">
       <div data-reveal>
         <p class="eyebrow">{home.instagram.eyebrow}</p>
