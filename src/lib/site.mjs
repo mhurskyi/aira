@@ -50,7 +50,6 @@ export const NAV = [
   { label: 'Розмір', href: '/size' },
   { label: 'Шари', href: '/layers' },
   { label: 'Блог', href: '/blog' },
-  { label: 'Таблиця', href: '/sizes' },
   ...(SHOW_REVIEWS ? [{ label: 'Відгуки', href: '/reviews' }] : []),
 ];
 

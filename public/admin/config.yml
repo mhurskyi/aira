@@ -112,7 +112,7 @@ collections:
                 field: { name: paragraph, label: Абзац, widget: text }
               - { name: ctaLabel, label: Напис на кнопці, widget: string }
           - name: size
-            label: Блок калькулятора розміру
+            label: Блок Trio
             widget: object
             fields:
               - { name: title, label: Заголовок, widget: string }
@@ -214,7 +214,7 @@ collections:
             label: Це ще тимчасові дані
             widget: boolean
             default: true
-            hint: Зніміть галочку, коли внесете свої лекала. Тоді з сайту зникнуть попередження.
+            hint: Архівні дані. Калькулятор і таблиця вимкнені до перевірки лекал.
           - { name: note, label: Службова примітка, widget: text, required: false }
           - { name: updated, label: Дата оновлення, widget: string }
           - { name: unit, label: Одиниці, widget: string, default: см }

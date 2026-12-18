@@ -15,11 +15,11 @@ const pages: Record<string, { title: string; description: string; tag?: string }
   site: { title: BRAND.slogan, description: BRAND.positioning },
   index: { title: home.hero.headline, description: home.hero.subtext },
   size: {
-    title: 'Калькулятор розміру',
-    description: 'Груди і стегна. На виході ваш розмір.',
+    title: 'AIRA Trio · S/M чи M/L?',
+    description: 'Підбір розміру в Direct @aira.ukraine.',
     tag: 'Утиліта',
   },
-  sizes: { title: sizes.title, description: sizes.lede, tag: 'Таблиця' },
+  sizes: { title: sizes.title, description: sizes.lede, tag: 'Посадка' },
   layers: {
     title: 'Скільки шарів вам треба сьогодні',
     description: 'Від +10 до -20. Перший шар, костюм, куртка.',

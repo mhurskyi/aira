@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
+import ShopLink from '../components/ShopLink.astro';
 import Base from '../layouts/Base.astro';
 import HeroSlider from '../components/HeroSlider.astro';
 import ReviewCard from '../components/ReviewCard.astro';
@@ -76,6 +77,29 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
     </div>
   </section>
 
+  <section class="section section--paper size-band">
+    <div class="shell size-band__grid">
+      <div class="size-band__copy" data-reveal>
+        <h2>{home.size.title}</h2>
+        <p class="lede">{home.size.body}</p>
+        <ShopLink medium="home-trio" path="/kostium-triika-aira-trio-chornyi/">
+
+          {home.size.ctaLabel}
+        </ShopLink>
+        <a href="https://ig.me/m/aira.ukraine">Підібрати розмір у Direct →</a>
+      </div>
+
+      <figure class="size-band__demo" data-reveal style="--reveal-index:1">
+        <figcaption>Вартість комплекту</figcaption>
+        <p class="size-band__result numeral">3 500 ₴</p>
+        <dl class="size-band__meta">
+          <div><dt>Розміри</dt><dd>S/M · M/L</dd></div>
+          <div><dt>Оплата</dt><dd>При отриманні</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </section>
+
   <!-- 3. Catalogue. The store shows these as 120px icons; here they get room. -->
   <section class="section section--paper catalog">
     <div class="shell">
@@ -121,29 +145,6 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
           />
         </figure>
       </div>
-    </div>
-  </section>
-
-  <!-- 5. Size. Full-width paper band with the real result chip. -->
-  <section class="section section--paper size-band">
-    <div class="shell size-band__grid">
-      <div class="size-band__copy" data-reveal>
-        <h2>{home.size.title}</h2>
-        <p class="lede">{home.size.body}</p>
-        <a class="btn btn--primary" href="/size">
-          <span class="btn__dot" aria-hidden="true"></span>
-          {home.size.ctaLabel}
-        </a>
-      </div>
-
-      <figure class="size-band__demo" data-reveal style="--reveal-index:1">
-        <figcaption>Приклад результату</figcaption>
-        <p class="size-band__result numeral">M</p>
-        <dl class="size-band__meta">
-          <div><dt>Груди</dt><dd>93 см</dd></div>
-          <div><dt>Стегна</dt><dd>99 см</dd></div>
-        </dl>
-      </figure>
     </div>
   </section>
 

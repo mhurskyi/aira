@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ShopLink from '../components/ShopLink.astro';
 import page from '../content/data/sizes.json';
-import chart from '../content/data/size-chart.json';
+
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -25,7 +25,7 @@ const faqSchema = {
     <div class="shell head__inner">
       <h1>{page.title}</h1>
       <p class="lede">{page.lede}</p>
-      <a class="btn btn--ghost" href="/size">Або порахуйте автоматично</a>
+      <a class="btn btn--ghost" href="https://ig.me/m/aira.ukraine">Написати в Direct</a>
     </div>
   </section>
 
@@ -52,53 +52,6 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="section">
-    <div class="shell tables">
-      <h2>Таблиця замірів</h2>
-      <p class="lede">Усе в сантиметрах, зняті з готового виробу.</p>
-
-      {
-        chart.models.map((model) => (
-          <div class="tables__block">
-            <h3>{model.name}</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Розмір</th>
-                    <th scope="col">Обхват грудей</th>
-                    <th scope="col">Обхват стегон</th>
-                    <th scope="col">Довжина рукава</th>
-                    <th scope="col">Крок штанини</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {model.rows.map((row) => (
-                    <tr>
-                      <th scope="row">{row.size}</th>
-                      <td>{row.chest}</td>
-                      <td>{row.hips}</td>
-                      <td>{row.sleeve}</td>
-                      <td>{row.insideLeg}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ))
-      }
-
-      {
-        chart.placeholder && (
-          <p class="tables__warn" role="note">
-            Ці заміри тимчасові. Замініть їх своїми лекалами в /admin, розділ «Розмірна сітка».
-          </p>
-        )
-      }
-    </div>
-  </section>
-
   <section class="section section--tint">
     <div class="shell faq">
       <h2>Питання, які ставлять найчастіше</h2>
@@ -117,7 +70,7 @@ const faqSchema = {
         }
       </div>
 
-      <ShopLink medium="sizes" path="/kostyumy/">До магазину</ShopLink>
+      <ShopLink medium="sizes" path="/kostium-triika-aira-trio-chornyi/">Обрати чорний Trio</ShopLink>
     </div>
   </section>
 </Base>
