@@ -210,42 +210,31 @@ collections:
         file: src/content/data/size-chart.json
         format: json
         fields:
-          - name: placeholder
-            label: Це ще тимчасові дані
-            widget: boolean
-            default: true
-            hint: Архівні дані. Калькулятор і таблиця вимкнені до перевірки лекал.
-          - { name: note, label: Службова примітка, widget: text, required: false }
           - { name: updated, label: Дата оновлення, widget: string }
-          - { name: unit, label: Одиниці, widget: string, default: см }
-          - name: chest
-            label: Обхват грудей до розміру
-            widget: list
-            fields:
-              - { name: size, label: Розмір, widget: string }
-              - { name: from, label: Від, widget: number, value_type: int }
-              - { name: to, label: До, widget: number, value_type: int }
-          - name: hips
-            label: Обхват стегон до розміру
-            widget: list
-            fields:
-              - { name: size, label: Розмір, widget: string }
-              - { name: from, label: Від, widget: number, value_type: int }
-              - { name: to, label: До, widget: number, value_type: int }
           - name: models
-            label: Таблиці замірів моделей
+            label: Моделі
             widget: list
             fields:
-              - { name: name, label: Назва моделі, widget: string }
-              - name: rows
-                label: Рядки
+              - { name: id, label: Код моделі, widget: string, pattern: ['^[a-z0-9-]+$', 'Латиниця і дефіс'] }
+              - { name: name, label: Назва, widget: string }
+              - { name: path, label: Шлях у магазині, widget: string, pattern: ['^/[a-z0-9-]+/$', '/назва/'] }
+              - { name: sizes, label: Розміри за порядком, widget: list, field: {name: size, label: Розмір, widget: string} }
+              - name: parts
+                label: Складові
                 widget: list
                 fields:
-                  - { name: size, label: Розмір, widget: string }
-                  - { name: chest, label: Обхват грудей, widget: string }
-                  - { name: hips, label: Обхват стегон, widget: string }
-                  - { name: sleeve, label: Довжина рукава, widget: number, value_type: int }
-                  - { name: insideLeg, label: Крок штанини, widget: number, value_type: int }
+                  - { name: name, label: Назва, widget: string }
+                  - { name: kind, label: Схема, widget: select, options: [vest, long, stand, teddy, hood, fluffy, zip, pants] }
+                  - name: measures
+                    label: Заміри в сантиметрах
+                    widget: list
+                    fields:
+                      - { name: key, label: Лінія, widget: select, options: [chest, hips, length, leg, waistleg, width, bottom, sleeve, neck, back] }
+                      - { name: label, label: Підпис, widget: string }
+                      - name: values
+                        label: Значення у порядку розмірів
+                        widget: list
+                        field: {name: cm, label: см, widget: number, value_type: float, min: 1, required: false}
 
       - name: layers-config
         label: Калькулятор шарів

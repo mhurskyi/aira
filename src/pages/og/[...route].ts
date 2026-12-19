@@ -15,8 +15,8 @@ const pages: Record<string, { title: string; description: string; tag?: string }
   site: { title: BRAND.slogan, description: BRAND.positioning },
   index: { title: home.hero.headline, description: home.hero.subtext },
   size: {
-    title: 'AIRA Trio · S/M чи M/L?',
-    description: 'Підбір розміру в Direct @aira.ukraine.',
+    title: 'Підібрати розмір AIRA',
+    description: 'Порівняйте свої обхвати із замірами виробу.',
     tag: 'Утиліта',
   },
   sizes: { title: sizes.title, description: sizes.lede, tag: 'Посадка' },

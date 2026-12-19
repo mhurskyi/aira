@@ -44,3 +44,10 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+# Read-only garment measurements for our Horoshop product pages.
+[[headers]]
+  for = "/aira-fit.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "https://shop.wearaira.com"
+    Cache-Control = "public, max-age=300, must-revalidate"

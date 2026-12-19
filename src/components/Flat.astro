@@ -1,0 +1,40 @@
+---
+import type models from '../content/data/size-chart.json';
+interface Props {part:typeof models.models[number]['parts'][number]; index:number}
+const {part,index}=Astro.props;
+const k=part.kind, pants=k==='pants', vest=k==='vest', long=k==='long', hood=['vest','fluffy','hood'].includes(k);
+const value=(key:string)=>part.measures.find(f=>f.key===key)?.values[index];
+const lines=[
+  [81,105,179,105,value('chest')], [78,78,182,78,value('hips')],
+  [207,52,207,185,value('length')], [206,33,206,227,value('waistleg')??value('leg')],
+  [pants?69:81,pants?239:198,pants?121:179,pants?239:198,value('width')??value('bottom')],
+  [61,53,15,177,value('sleeve')], [102,35,15,177,value('neck')], [243,52,243,210,value('back')]
+] as const;
+---
+<svg viewBox="0 0 260 255" role="img" aria-label={part.name+' · '+part.measures.map(m=>m.label+' '+(m.values[index]??'—')).join(', ')}>
+ <g stroke="var(--text)" stroke-width="1.45" fill="var(--surface-2)" stroke-linejoin="round">
+ {pants ? <>
+ <path d="M87 33H173Q185 60 182 94L191 227H139L130 101L121 227H69L78 94Q75 60 87 33Z"/>
+ <path fill="none" d="M84 44H176 M130 44V101 M82 49Q82 62 100 67 M178 49Q178 62 160 67 M69 220H121 M139 220H191 M130 44q-17 22 -6 21M130 44l7 18"/>
+ <path stroke-dasharray="2 3" d="M86 38H174 M88 70L77 220 M172 70L183 220"/>
+ </> : <>
+ {hood && <path d="M99 52Q80 10 130 9Q180 10 161 52L130 70Z M101 47Q130 1 159 47L130 59Z"/>}
+ {value('back') && <path d="M81 174V199Q130 222 179 199V174Z"/>}
+ {vest ? <path d="M104 38L75 49Q97 93 76 100L81 185H179L184 100Q163 93 185 49L156 38L130 58Z"/> :
+ <path d="M104 38L66 52Q57 57 52 82L22 178L48 188L81 99V185H179V99L212 188L238 178L208 82Q203 57 194 52L156 38Q130 67 104 38Z"/>}
+ {!vest && <path fill="none" d="M67 52Q84 59 81 99 M193 52Q176 59 179 99 M25 168L52 178 M235 168L208 178"/>}
+ {long ? <path d="M104 38Q130 78 156 38L151 37Q130 64 109 37Z"/> : <>
+ {!hood && <path d="M104 38V19Q130 25 156 19V38L130 55Z"/>}
+ {k==='hood'&&part.name==='Худі' ? <path d="M109 130H151L171 154V170H89V154Z M118 51V84M142 51V84"/> : <path d="M128 52H132V185H128Z M87 160L106 134 M173 160L154 134" fill="none"/>}
+ {k==='stand' && <><circle cx="135" cy="29" r="2"/><circle cx="135" cy="39" r="2"/></>}
+ {vest && <path d="M79 84H128M132 84H181M78 116H128M132 116H182M80 165H128M132 165H180" opacity=".42"/>}
+ </>}
+ <path stroke-dasharray="3 2" d="M81 179H179"/>
+ </>}
+ </g>
+ {lines.map(([x,y,u,v,n])=>n!=null&&<g stroke="var(--accent-ink)" fill="var(--accent-ink)">
+ <line x1={x} y1={y} x2={u} y2={v} stroke-width="1.7"/><circle cx={x} cy={y} r="2.6"/><circle cx={u} cy={v} r="2.6"/>
+ <rect x={(x+u)/2-16} y={(y+v)/2-10} width="32" height="20" rx="4" fill="var(--surface)" stroke="none"/>
+ <text x={(x+u)/2} y={(y+v)/2+5} stroke="none" text-anchor="middle" font-size="15" font-weight="700">{n}</text></g>)}
+</svg>
+<style>svg{width:100%;max-width:17rem;margin:auto;display:block}</style>

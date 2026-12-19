@@ -1,33 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import ShopLink from '../components/ShopLink.astro';
-import page from '../content/data/sizes.json';
+import SizeCalculator from '../components/SizeCalculator.astro';
 ---
-<Base title="Підбір розміру AIRA Trio" description={page.lede} ogImage="/og/size.png">
-  <section class="section head">
-    <div class="shell head__inner">
-      <p class="eyebrow">AIRA Trio · 3 500 грн</p>
-      <h1>S/M чи M/L?</h1>
-      <p class="lede">{page.lede}</p>
-      <div><a class="btn btn--primary" href="https://ig.me/m/aira.ukraine">Написати в Direct</a></div>
-      <div><a class="btn btn--ghost" href="/sizes">Як зняти мірки</a></div>
-      <h2>Обери колір</h2>
-      <div class="colors">
-        <ShopLink medium="size" path="/kostium-triika-aira-trio-chornyi/">Чорний</ShopLink>
-        <ShopLink medium="size" path="/kostium-triika-aira-trio-hrafit/">Графіт</ShopLink>
-        <ShopLink medium="size" path="/kostium-triika-aira-trio-bezhevyi/">Бежевий</ShopLink>
-      </div>
-    </div>
-  </section>
+<Base title="Калькулятор розміру AIRA" description="Порівняйте свої обхвати із замірами конкретної моделі та виберіть запас для руху." ogImage="/og/size.png">
+ <section class="section shell">
+   <h1>Підібрати розмір</h1>
+   <p class="lede">Вкажіть повні обхвати тіла. Покажемо, скільки сантиметрів залишається для руху в кожному розмірі.</p>
+   <SizeCalculator calculator />
+ </section>
 </Base>
-<style>
-  .colors {display:flex; flex-wrap:wrap; gap:.6rem}
-  h2 {margin-top:1rem}
-
-  .head__inner {
-    display: grid;
-    gap: 0.9rem;
-    max-width: 46rem;
-  }
-
-</style>

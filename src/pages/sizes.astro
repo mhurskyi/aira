@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import ShopLink from '../components/ShopLink.astro';
+import SizeCalculator from '../components/SizeCalculator.astro';
 import page from '../content/data/sizes.json';
 
 
@@ -25,12 +25,13 @@ const faqSchema = {
     <div class="shell head__inner">
       <h1>{page.title}</h1>
       <p class="lede">{page.lede}</p>
-      <a class="btn btn--ghost" href="https://ig.me/m/aira.ukraine">Написати в Direct</a>
+    </div>
+    <div class="shell"><SizeCalculator />
     </div>
   </section>
 
   <!-- How to measure. Numbered because it is a real timed sequence. -->
-  <section class="section section--paper">
+  <section id="measure" style="scroll-margin-top:9rem" class="section section--paper">
     <div class="shell">
       <div class="measure__head">
         <h2>{page.measureTitle}</h2>
@@ -70,7 +71,7 @@ const faqSchema = {
         }
       </div>
 
-      <ShopLink medium="sizes" path="/kostium-triika-aira-trio-chornyi/">Обрати чорний Trio</ShopLink>
+      <a class="btn btn--primary" href="/size">Підібрати розмір</a>
     </div>
   </section>
 </Base>
@@ -80,7 +81,7 @@ const faqSchema = {
     display: grid;
     gap: 0.9rem;
     justify-items: start;
-    max-width: 46rem;
+    max-width: var(--page-max);
   }
 
   /* ---- measure ---- */
@@ -89,7 +90,7 @@ const faqSchema = {
     display: grid;
     gap: 0.75rem;
     margin-bottom: clamp(1.75rem, 1rem + 2.5vw, 3rem);
-    max-width: 46rem;
+    max-width: var(--page-max);
   }
 
   .measure__steps {
