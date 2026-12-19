@@ -4,14 +4,20 @@ interface Props {part:typeof models.models[number]['parts'][number]; index:numbe
 const {part,index}=Astro.props;
 const k=part.kind, pants=k==='pants', vest=k==='vest', long=k==='long', hood=['vest','fluffy','hood'].includes(k);
 const value=(key:string)=>part.measures.find(f=>f.key===key)?.values[index];
+const sleeves = !vest && !pants;
+const fromNeck = value('neck') != null;
+const sleeveLength = value('neck') ?? value('sleeve');
+const lengthX = vest ? 207 : 260;
+const labelSize = sleeves ? 18 : 15;
 const lines=[
   [81,105,179,105,value('chest')], [78,78,182,78,value('hips')],
-  [207,52,207,185,value('length')], [206,33,206,227,value('waistleg')??value('leg')],
+  [lengthX,38,lengthX,185,value('length')], [206,33,206,227,value('waistleg')??value('leg')],
   [pants?69:81,pants?239:198,pants?121:179,pants?239:198,value('width')??value('bottom')],
-  [61,53,15,177,value('sleeve')], [102,35,15,177,value('neck')], [243,52,243,210,value('back')]
+  [294,38,294,210,value('back')]
 ] as const;
 ---
 <svg viewBox="0 0 260 255" role="img" aria-label={part.name+' · '+part.measures.map(m=>m.label+' '+(m.values[index]??'—')).join(', ')}>
+ <g transform={sleeves ? (value('back') ? 'translate(14 36) scale(.77)' : 'translate(14 31) scale(.87)') : undefined}>
  <g stroke="var(--text)" stroke-width="1.45" fill="var(--surface-2)" stroke-linejoin="round">
  {pants ? <>
  <path d="M87 33H173Q185 60 182 94L191 227H139L130 101L121 227H69L78 94Q75 60 87 33Z"/>
@@ -32,9 +38,25 @@ const lines=[
  <path stroke-dasharray="3 2" d="M81 179H179"/>
  </>}
  </g>
+ {sleeves && <>
+   <g fill="none" stroke="var(--accent-ink)" stroke-width="1" stroke-dasharray="3 3" opacity=".7">
+     <path d={fromNeck ? 'M104 38L97 18' : 'M66 52L48 38'}/>
+     <path d="M22 178L1 171 M156 38H260 M179 185H260"/>
+     {value('back') && <path d="M260 38H294 M130 210H294"/>}
+   </g>
+   {sleeveLength != null && <g fill="var(--accent-ink)">
+     <path d={fromNeck ? 'M97 18L57 33Q42 38 32 72L1 171' : 'M48 38Q39 45 32 72L1 171'}
+       stroke="var(--accent-ink)" stroke-width="2" fill="none" stroke-linejoin="round"/>
+     <circle cx={fromNeck?97:48} cy={fromNeck?18:38} r="3"/>
+     <circle cx="1" cy="171" r="3"/>
+     <rect x="4" y="90" width="38" height="24" rx="4" fill="var(--surface)"/>
+     <text x="23" y="108" text-anchor="middle" font-size={labelSize} font-weight="700">{sleeveLength}</text>
+   </g>}
+ </>}
  {lines.map(([x,y,u,v,n])=>n!=null&&<g stroke="var(--accent-ink)" fill="var(--accent-ink)">
  <line x1={x} y1={y} x2={u} y2={v} stroke-width="1.7"/><circle cx={x} cy={y} r="2.6"/><circle cx={u} cy={v} r="2.6"/>
  <rect x={(x+u)/2-16} y={(y+v)/2-10} width="32" height="20" rx="4" fill="var(--surface)" stroke="none"/>
- <text x={(x+u)/2} y={(y+v)/2+5} stroke="none" text-anchor="middle" font-size="15" font-weight="700">{n}</text></g>)}
+ <text x={(x+u)/2} y={(y+v)/2+5} stroke="none" text-anchor="middle" font-size={labelSize} font-weight="700">{n}</text></g>)}
+ </g>
 </svg>
 <style>svg{width:100%;max-width:17rem;margin:auto;display:block}</style>
