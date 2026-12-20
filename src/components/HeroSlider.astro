@@ -10,13 +10,8 @@ const { slides, ctaLabel } = home.hero;
       const Heading = i === 0 ? 'h1' : 'h2';
       return (
         <article class:list={['frame',{pair:photos.length===2,trio:name==='Trio',editorial:!!offer}]} inert={i !== 0} aria-label={name+' — '+color}>
-          {offer ? (
-            <picture>
-              <source media="(max-width:680px)" srcset={photos[1]} />
-              <img src={photos[0]} alt={alt} fetchpriority={i ? 'low' : 'high'} loading={i ? 'lazy' : 'eager'} />
-            </picture>
-          ) : photos.map((src,j) => (
-            <img src={src} alt={j ? '' : alt} loading={i ? 'lazy':'eager'} fetchpriority={i || j ? 'low':'high'} />
+          {photos.map((src,j) => (
+            <img src={src} alt={j ? '' : alt} loading={i ? 'lazy':'eager'} fetchpriority={i || (j && !offer) ? 'low':'high'} />
           ))}
           {offer && <img class="mark" src={lightMark.src} alt="AIRA" />}
           <div class="copy">
@@ -124,22 +119,22 @@ const { slides, ctaLabel } = home.hero;
     [data-index]{font-size:clamp(10px,2.9vw,12px);letter-spacing:.03em;padding:0 1vw}
   }
   .stage:has(.editorial:not([inert])) .sign{visibility:hidden}
-  .editorial picture,.editorial picture img:first-child{width:100%;height:100%;object-position:76% top}
-  .editorial::after{background:linear-gradient(90deg,rgb(0 0 0/.38),transparent 55%)}
-  .editorial img.mark{display:block;position:absolute;left:7%;top:10%;height:15%;width:auto;z-index:1;object-fit:contain}
-  .editorial .copy{left:7%;bottom:11%;right:auto}
-  .editorial .copy :is(h1,h2){font:normal 5.75vw/.99 Georgia,serif;letter-spacing:-.05em;margin:0}
-  .editorial p{font-size:max(13px,1.3vw);margin:2.1vw 0}
+  .editorial{background:var(--aira-fleece);justify-content:flex-end}
+  .editorial::after{display:none}
+  .editorial > img:is(:first-child,:nth-child(2)){display:block;width:29%;height:100%;object-position:center center}
+  .editorial img.mark{display:block;position:absolute;left:5%;top:10%;height:14%;width:auto;object-fit:contain}
+  .editorial .copy{left:5%;bottom:12%;right:58%}
+  .editorial .copy :is(h1,h2){font:normal 4.95vw/1.04 Georgia,serif;letter-spacing:-.045em;margin:0}
+  .editorial p{font-size:max(13px,1.25vw);margin:2.1vw 0}
   .editorial strong{white-space:nowrap}
   .editorial .copy a{position:static;display:inline-block}
   @media(max-width:680px){
     .stage:has(.editorial){aspect-ratio:2/3}
-    .editorial picture img:first-child{object-position:center top}
-    .editorial::after{background:linear-gradient(transparent 37%,rgb(0 0 0/.63) 75%,rgb(0 0 0/.78))}
-    .editorial .copy{bottom:6%;left:6%;right:4%}
-    .editorial img.mark{height:10%;left:5%;top:5%;filter:drop-shadow(0 1px 3px rgb(0 0 0/.45))}
-    .editorial .copy :is(h1,h2){font-size:11vw}
-    .editorial p{font-size:3.75vw;margin:4vw 0}
+    .editorial > img:is(:first-child,:nth-child(2)){width:50%;height:47%}
+    .editorial img.mark{height:8%;top:54%;left:auto;right:6%}
+    .editorial .copy{inset:54% 5% auto 6%}
+    .editorial .copy :is(h1,h2){font-size:10.3vw}
+    .editorial p{font-size:3.75vw;margin:5vw 0}
     .controls button{min-width:0;flex:1 1 auto}
     .controls [data-index]{font-size:clamp(9px,2.65vw,13px);padding:0 2px}
   }

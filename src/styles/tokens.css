@@ -11,6 +11,7 @@
 */
 
 :root {
+  --aira-fleece: #171e2c; /* navy panel for the two Reel covers */
   /* ---- raw brand palette, measured from the store ---- */
   --aira-cream: #f4ebda;   /* store body background */
   --aira-cream-2: #f0e5d1; /* card and hover tint */
