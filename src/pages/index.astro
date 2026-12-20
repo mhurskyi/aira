@@ -61,6 +61,13 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
   ogImage="/og/index.png"
 >
   <HeroSlider />
+  <a class="mobile-catalog" href="#catalog">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <rect x="1" y="1" width="9" height="9" rx="1.5"/><rect x="14" y="1" width="9" height="9" rx="1.5"/>
+      <rect x="1" y="14" width="9" height="9" rx="1.5"/><rect x="14" y="14" width="9" height="9" rx="1.5"/>
+    </svg>
+    Каталог товарів
+  </a>
 
   <!-- 2. Promises. Asymmetric band, the first claim carries more weight. -->
   <section class="section promises" aria-label="Що ми обіцяємо">
@@ -101,7 +108,7 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
   </section>
 
   <!-- 3. Catalogue. The store shows these as 120px icons; here they get room. -->
-  <section class="section section--paper catalog">
+  <section id="catalog" class="section section--paper catalog">
     <div class="shell">
       <header class="band__head" data-reveal>
         <p class="eyebrow">{home.catalog.eyebrow}</p>
@@ -333,6 +340,13 @@ const sampleBand = layersData.bands.find((band) => band.from === -5) ?? layersDa
 
 <style>
   /* -------------------------------------------------------- 2. promises */
+
+  .mobile-catalog{display:none}
+  @media(max-width:680px){
+    .mobile-catalog{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 16px 0;min-height:48px;font-size:20px;background:var(--aira-ink);color:var(--aira-paper);text-decoration:none}
+    .promises{padding-top:24px}
+    #catalog{scroll-margin-top:64px}
+  }
 
   .promises__grid {
     display: grid;
