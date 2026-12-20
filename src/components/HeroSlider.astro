@@ -5,16 +5,17 @@ const { slides, ctaLabel } = home.hero;
 ---
 <section class="campaign" aria-label="Колекції AIRA" aria-roledescription="карусель">
   <div class="stage">
-    {slides.map(({name,color,title,path,alt,photos},i) => {
+    {slides.map(({name,color,title,path,alt,photos,offer,price},i) => {
       const Heading = i === 0 ? 'h1' : 'h2';
       return (
-        <article class:list={['frame',{pair:photos.length===2,trio:name==='Trio'}]} inert={i !== 0} aria-label={name+' — '+color}>
+        <article class:list={['frame',{pair:photos.length===2,trio:name==='Trio',duo:offer && photos.length===2}]} inert={i !== 0} aria-label={name+' — '+color}>
           {photos.map((src,j) => (
-            <img src={src} alt={j ? '' : alt} loading={i ? 'lazy':'eager'} fetchpriority={i || j ? 'low':'high'} />
+            <img src={src} alt={j ? '' : alt} loading={i ? 'lazy':'eager'} fetchpriority={i || (j && !offer) ? 'low':'high'} />
           ))}
           <div class="copy">
-            <span>{name}　/　{color}</span>
+            {offer ? <img class="mark" src="/uploads/hero/aira.png" alt="AIRA" /> : <span>{name}　/　{color}</span>}
             <Heading>{title}</Heading>
+            {offer && <p>{offer}<br/>{price}</p>}
             <a href={shopUrl({medium:'hero',campaign:name.toLowerCase(),path})} aria-label={ctaLabel+' — '+name+', '+color}>{ctaLabel}　↗</a>
           </div>
         </article>
@@ -114,6 +115,26 @@ const { slides, ctaLabel } = home.hero;
     .sign{width:16vw;height:19vw;padding:1vw}
     .controls:not([hidden]){gap:0}
     [data-index]{font-size:clamp(10px,2.9vw,12px);letter-spacing:.03em;padding:0 1vw}
+  }
+  .stage:has(.duo:not([inert])) .sign{visibility:hidden}
+  .duo{color:var(--aira-ink);background:var(--aira-cream);justify-content:space-between}
+  .duo::after{display:none}
+  .duo > img:is(:first-child,:nth-child(2)){display:block;width:32%;object-position:50% 20%}
+  .duo .copy{inset:0 32%;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:2.1vw}
+  .duo .copy img.mark{display:block;width:6vw;height:6vw;object-fit:contain}
+  .duo .copy :is(h1,h2){font-size:4.65vw;line-height:1.03;text-wrap:balance;margin:0}
+  .duo p{font-size:max(13px,1.12vw);line-height:1.65;margin:0}
+  .duo .copy a{position:static;background:var(--aira-ink);color:var(--aira-paper)}
+  .duo .copy a:hover{background:var(--accent-ink)}
+  @media(max-width:680px){
+    .stage:has(.duo){aspect-ratio:auto;height:max(148vw,500px)}
+    .duo > img:is(:first-child,:nth-child(2)){width:50%;height:53%;object-position:48% 12%}
+    .duo .copy{inset:53% 3% 0;gap:2.5vw}
+    .duo .copy img.mark{display:none}
+    .duo .copy :is(h1,h2){font-size:9vw;max-width:80vw}
+    .duo p{font-size:max(13px,3.6vw);line-height:1.45}
+    .controls button{min-width:0;flex:1 1 auto}
+    .controls [data-index]{font-size:clamp(9px,2.65vw,13px);padding:0 2px}
   }
   @media(prefers-reduced-motion:reduce){.frame{transition:none}}
 </style>

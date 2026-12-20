@@ -11,8 +11,8 @@ export const BRAND = {
   name: 'AIRA',
   // Legal and domain name, used in title, og tags and the footer.
   legalName: 'WEAR AIRA',
-  slogan: 'Не перевдягайся.',
-  positioning: 'Одяг, у якому не треба перевдягатись',
+  slogan: 'Змінюй плани, а не одяг.',
+  positioning: 'Жіночі костюми й термобілизна з Одеси.',
 };
 
 export const CONTACTS = {

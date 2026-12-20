@@ -1,22 +1,22 @@
 ---
-title: Не перевдягайся
-headline: Один комплект на весь день
-subhead: Костюм 320 г/м², у якому можна працювати з дому, забігти по каву і не переодягатись до вечора.
-poster: /uploads/landing-poster.jpg
-posterAlt: Костюм AIRA у місті
+title: Змінюй плани, а не одяг.
+headline: Змінюй плани, а не одяг.
+subhead: Теплий костюм на флісі за 3 500 грн. Світшот з кнопками з боків та широкі штани.
+poster: /uploads/fleece/navy1.jpg
+posterAlt: Темно-синій костюм AIRA на флісі
 points:
-  - value: '320'
-    label: г/м²
-    body: Футер із начосом усередині. Тепло тримає, плечі не тягне.
-  - value: '<2%'
-    label: усадка
-    body: Після п'яти прань при 30 градусах.
-  - value: '5'
-    label: днів без запаху
-    body: Полотно дихає, тому костюм не треба прати після кожного виходу.
-ctaLabel: Обрати костюм
-ctaPath: /kostyumy/
-campaign: ig-aug-2026
+  - value: '2'
+    label: кольори
+    body: Темно-синій або бежевий.
+  - value: '2'
+    label: розміри
+    body: S/M та M/L в обох кольорах.
+  - value: '2'
+    label: речі
+    body: Носи світшот і штани разом або поєднуй з іншими речами.
+ctaLabel: Обрати колір
+ctaPath: /kostiumy-casual/
+campaign: aira-fleece
 noindex: true
 draft: false
 ---

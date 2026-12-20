@@ -76,8 +76,10 @@ collections:
                   - { name: title, label: Заголовок, widget: string }
                   - { name: path, label: Шлях товару Horoshop, widget: string, pattern: ['^/[a-z0-9-]+/$', 'Приклад /kostium-aira-city-hrafit/'] }
                   - { name: alt, label: Опис фото, widget: string }
+                  - { name: offer, label: Назва виробу для подвійного банера, widget: string, required: false }
+                  - { name: price, label: Ціна для банера, widget: string, required: false }
                   - name: photos
-                    label: Фото (перше також для телефону)
+                    label: Фото (для подвійного банера потрібні два)
                     widget: list
                     min: 2
                     max: 3
