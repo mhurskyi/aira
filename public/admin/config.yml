@@ -84,6 +84,13 @@ collections:
                     min: 2
                     max: 3
                     field: { name: photo, label: Фото, widget: image, media_library: { config: { max_file_size: 4000000 } } }
+                  - name: desktopPhotos
+                    label: Фото без написів для широкого банера (у тому ж порядку)
+                    widget: list
+                    required: false
+                    min: 2
+                    max: 2
+                    field: { name: photo, label: Фото, widget: image }
           - name: promises
             label: Три обіцянки
             widget: list

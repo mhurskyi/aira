@@ -16,6 +16,10 @@
           "/uploads/hero/reel-navy.webp",
           "/uploads/hero/reel-beige.webp"
         ],
+        "desktopPhotos": [
+          "/uploads/hero/clean-navy.webp",
+          "/uploads/hero/clean-beige.webp"
+        ],
         "offer": "Костюм на флісі з кнопками",
         "price": "3 500 грн"
       },
