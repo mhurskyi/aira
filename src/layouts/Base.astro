@@ -35,6 +35,7 @@ const schemaBlocks = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 const organisation = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': SITE_URL + '/#organization',
   name: BRAND.legalName,
   alternateName: BRAND.name,
   url: SITE_URL,
@@ -56,7 +57,7 @@ const organisation = {
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "max-image-preview:large"} />
 
     <meta property="og:site_name" content={BRAND.name} />
     <meta property="og:locale" content="uk_UA" />

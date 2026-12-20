@@ -80,7 +80,15 @@ const articleSchema = {
   description={post.data.excerpt}
   ogType="article"
   ogImage={`/og/blog/${post.id}.png`}
-  schema={articleSchema}
+  schema={[articleSchema, {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: BRAND.name, item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Блог', item: new URL('/blog', SITE_URL).href },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: articleSchema.mainEntityOfPage },
+    ],
+  }]}
 >
   <article class="post">
     <header class="section post__head">
@@ -131,7 +139,7 @@ const articleSchema = {
         {
           isSeries && (
             <p class="cta__body">
-              Костюм 320 г/м². Усадка менше 2% після п'яти прань.
+              Порівняйте <a href="/sizes">заміри костюмів</a> зі своїм одягом або <a href="/size">підберіть розмір за обхватами</a>.
             </p>
           )
         }
