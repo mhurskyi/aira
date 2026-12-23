@@ -91,7 +91,7 @@
     }
     // Horoshop standard DataLayer events. Never forward arbitrary objects or form values.
     const allowed = new Set(['view_item_list','view_item','add_to_cart','remove_from_cart','begin_checkout','purchase']);
-    let viewed = '';
+    let viewed = '', began = false;
     function onEvent(row) {
       if (!allowed.has(row?.event) || read()!=='yes') return;
       const data = row.ecommerce || row;
@@ -115,6 +115,10 @@
         if(!/^[\w-]{1,64}$/.test(String(data.transaction_id||'')))return;
         info.transaction_id=String(data.transaction_id);
       }
+      if (row.event==='begin_checkout') {
+        if (began) return;
+        began = true;
+      }
       send(row.event,info);
     }
     const layer=window.dataLayer=window.dataLayer||[];
@@ -123,6 +127,16 @@
     layer.push=function(...rows){const result=push.apply(this,rows);rows.forEach(receive);return result;};
     // Only current-page product impressions can predate consent.
     for(const row of layer.slice())if(row?.event==='view_item'||row?.event==='view_item_list'||(initialConsent&&allowed.has(row?.event)))receive(row);
+    // Horoshop can emit cart changes without a begin_checkout event.
+    // A loaded checkout page is the fallback. Never inspect inputs.
+    if (/^\/checkout\/?$/.test(path)) {
+      setTimeout(() => {
+        if (!began) {
+          began=true;
+          send('begin_checkout',{method:'checkout_page'});
+        }
+      },750);
+    }
     const sku=document.querySelector('meta[itemprop="sku"]')?.content;
     if(!viewed&&sku&&document.querySelector('h1[itemprop="name"]')){
       const price=document.querySelector('meta[itemprop="price"]')?.content;
