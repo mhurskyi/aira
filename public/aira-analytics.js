@@ -6,7 +6,9 @@
   window.airaConsentLoaded = true;
   const id = 'G-PQB8H2N7Q7', pref = 'aira_metrics', domain = 'wearaira.com';
   const read = () => document.cookie.match(/(?:^|;\s*)aira_metrics=(yes|no)(?:;|$)/)?.[1];
-  const save = v => { document.cookie = pref+'='+v+'; Max-Age=15552000; Path=/; Domain='+domain+'; Secure; SameSite=Lax'; };
+  const pixel = '2091976278153125';
+  const marketing = () => document.cookie.match(/(?:^|;\s*)aira_meta=(yes|no)(?:;|$)/)?.[1];
+  const save = (v,key=pref) => { document.cookie = key+'='+v+'; Max-Age=15552000; Path=/; Domain='+domain+'; Secure; SameSite=Lax'; };
   const el = (tag, text, parent) => {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -21,27 +23,111 @@
       section{position:fixed;z-index:2147483600;left:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;
         width:min(425px,100vw - 24px);max-height:80vh;overflow:auto;background:#f7f2e9;color:#363128;border:1px solid #d9caad;
         padding:16px 18px;border-radius:6px;text-align:left;box-shadow:0 3px 22px #19150d21}
-      p{margin:0 0 12px}div{display:flex;gap:8px}div button{flex:1;border:1px solid #363128;border-radius:32px;
-        min-height:44px;padding:8px;text-decoration:none}div button:hover{background:#363128;color:#fff}
+      label{display:flex;align-items:flex-start;gap:8px;margin:12px 0;cursor:pointer}input{flex:none;width:18px;height:18px;margin:1px 0;accent-color:#363128}
+      p{margin:0 0 12px}div{display:flex;gap:6px;flex-wrap:wrap}div button{flex:1;border:1px solid #363128;border-radius:32px;
+        min-width:86px;min-height:44px;padding:7px 3px;font-size:13px;text-decoration:none}div button:hover{background:#363128;color:#fff}
       button:focus-visible{outline:3px solid #1d6e9b;outline-offset:1px}
     `,root);
     const settings = el('button','Налаштування аналітики',root);
     const panel = el('section','',root);
     panel.setAttribute('aria-label','Згода на аналітику');
-    el('p','Дозволити Google Analytics на сайті AIRA та в магазині? За допомогою cookie ми рахуємо перегляди, переходи й покупки. Ваші мірки та контактні дані не передаємо. Змінити вибір можна внизу сторінки.',panel);
-    const group = el('div','',panel);
-    const no = el('button','Відхилити',group), yes = el('button','Дозволити',group);
-    panel.hidden = !!read();
-    settings.onclick = () => { panel.hidden = false; no.focus(); };
-    no.onclick = () => {
-      save('no'); panel.hidden = true;
-      window['ga-disable-'+id] = true;
-      for (const key of ['_ga','_ga_'+id.slice(2)]) {
-        for (const d of [domain,location.hostname]) document.cookie = key+'=; Path=/; Domain='+d+'; Max-Age=0; Secure';
-      }
+    el('p','Cookie на сайті AIRA та в магазині. Оберіть, що дозволити. Змінити вибір можна внизу сторінки.',panel);
+    const option=(title,on)=>{
+      const label=el('label','',panel);
+      const box=el('input','',label);
+      box.type='checkbox';
+      box.checked=on;
+      el('span',title,label);
+      return box;
     };
-    yes.onclick = () => { save('yes'); panel.hidden = true; start(); };
-    if (read()==='yes') start();
+    const google=option('Google Analytics — відвідування та покупки',read()==='yes');
+    const meta=option('Meta Pixel — ефективність реклами та показ релевантних оголошень у Facebook й Instagram',marketing()==='yes');
+    const group = el('div','',panel);
+    const no = el('button','Відхилити',group), selected=el('button','Зберегти вибір',group), yes = el('button','Дозволити все',group);
+    panel.hidden = !!read() && !!marketing();
+    settings.onclick = () => {
+      google.checked=read()==='yes';meta.checked=marketing()==='yes';
+      panel.hidden = false; google.focus();
+    };
+    const clear=keys=>{
+      for (const key of keys) for (const d of [domain,location.hostname])
+        document.cookie = key+'=; Path=/; Domain='+d+'; Max-Age=0; Secure';
+    };
+    function apply(g,m){
+      save(g?'yes':'no');save(m?'yes':'no','aira_meta');
+      panel.hidden=true;
+      if(!g){window['ga-disable-'+id]=true;clear(['_ga','_ga_'+id.slice(2)]);}
+      if(!m){
+        if(pixelLoaded)window.fbq('consent','revoke');
+        clear(['_fbp','_fbc']);
+      }
+      if(g)start();
+      if(m)startMeta();
+    }
+    no.onclick=()=>apply(false,false);
+    selected.onclick=()=>apply(google.checked,meta.checked);
+    yes.onclick=()=>apply(true,true);
+    if(read()==='yes')start();
+    if(marketing()==='yes')startMeta();
+  }
+  let pixelLoaded=false;
+  // Pixel includes browser URL and referrer. Skip private routes and unknown query fields.
+  function safeUrl(url){
+    if(!url)return true;
+    try{
+      const u=new URL(url);
+      if(u.hostname!==domain&&!u.hostname.endsWith('.'+domain))return !u.search&&!u.hash;
+      if(!/^\/[a-z0-9/_-]*$/i.test(u.pathname)||/\d{7}|^\/(?:admin|edit|profile|account|login|customer|auth|cabinet|password|orders?|payment|api)(?:\/|$)|^\/checkout\/.+/i.test(u.pathname))return false;
+      if(u.hash&&!/^#[a-z-]{1,32}$/i.test(u.hash))return false;
+      for(const [key,v] of u.searchParams){
+        if(!/^(utm_(source|medium|campaign|content|term|id)|fbclid|gclid|srsltid|igsh|igshid|test_event_code|event_source|sort|page)$/.test(key)||
+          !/^[\p{L}\d _.-]{1,512}$/u.test(v))return false;
+      }
+      return true;
+    }catch{return false;}
+  }
+  function startMeta(){
+    if(marketing()!=='yes'||!safeUrl(location.href)||!safeUrl(document.referrer))return;
+    if(pixelLoaded){window.fbq('consent','grant');return;}
+    if(window.fbq)return;
+    pixelLoaded=true;
+    const fb=window.fbq=window._fbq=function(){
+      if(fb.callMethod)fb.callMethod.apply(fb,arguments);else fb.queue.push(arguments);
+    };
+    fb.push=fb;fb.loaded=true;fb.version='2.0';fb.queue=[];
+    fb('consent','grant');
+    fb('set','autoConfig',false,pixel);
+    fb('init',pixel);
+    const names={page_view:'PageView',view_item:'ViewContent',add_to_cart:'AddToCart',
+      begin_checkout:'InitiateCheckout',purchase:'Purchase',shop_click:'ShopClick',remove_from_cart:'RemoveFromCart'};
+    const sentOrders=new Set();
+    function send(type,data={}){
+      if(marketing()!=='yes'||!safeUrl(location.href)||!names[type])return;
+      const params={};
+      if(data.section)params.section=data.section;
+      if(data.items?.length){
+        params.content_type='product';
+        params.content_ids=data.items.map(item=>item.item_id);
+        params.contents=data.items.map(item=>({id:item.item_id,quantity:item.quantity}));
+        const total=data.value??(data.items.every(i=>i.price!=null)?data.items.reduce((sum,i)=>sum+i.price*i.quantity,0):null);
+        if(Number.isFinite(total)&&total>=0){params.value=total;params.currency='UAH';}
+      }
+      if(type==='purchase'){
+        if(params.value==null||!data.transaction_id||sentOrders.has(data.transaction_id))return;
+        sentOrders.add(data.transaction_id);
+        // A stable event ID allows Meta to deduplicate repeat order notifications.
+        fb('trackSingle',pixel,'Purchase',params,{eventID:'aira-'+data.transaction_id});
+        return;
+      }
+      const custom=type==='shop_click'||type==='remove_from_cart';
+      fb(custom?'trackSingleCustom':'trackSingle',pixel,names[type],params);
+    }
+    send('page_view');
+    const script=document.createElement('script');
+    script.async=true;
+    script.src='https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+    observe(send,marketing,initialMarketing);
   }
   let loaded = false;
   function start() {
@@ -80,6 +166,10 @@
     script.async=true;
     script.src='https://www.googletagmanager.com/gtag/js?id='+id+'&l=airaGA';
     document.head.appendChild(script);
+    observe(send,read,initialConsent);
+  }
+  function observe(send,permission,wasAllowed) {
+    const path=location.pathname;
     if (!shop) {
       document.addEventListener('click',e=>{
         const link=e.target.closest?.('a[href]');
@@ -93,7 +183,7 @@
     const allowed = new Set(['view_item_list','view_item','add_to_cart','remove_from_cart','begin_checkout','purchase']);
     let viewed = '', began = false;
     function onEvent(row) {
-      if (!allowed.has(row?.event) || read()!=='yes') return;
+      if (!allowed.has(row?.event) || permission()!=='yes') return;
       const data = row.ecommerce || row;
       if (!Array.isArray(data.items)) return;
       const items=[];
@@ -126,7 +216,7 @@
     const receive=row=>{try{onEvent(row)}catch{/* Never interfere with the cart. */}};
     layer.push=function(...rows){const result=push.apply(this,rows);rows.forEach(receive);return result;};
     // Only current-page product impressions can predate consent.
-    for(const row of layer.slice())if(row?.event==='view_item'||row?.event==='view_item_list'||(initialConsent&&allowed.has(row?.event)))receive(row);
+    for(const row of layer.slice())if(row?.event==='view_item'||row?.event==='view_item_list'||(wasAllowed&&allowed.has(row?.event)))receive(row);
     // Horoshop can emit cart changes without a begin_checkout event.
     // A loaded checkout page is the fallback. Never inspect inputs.
     if (/^\/checkout\/?$/.test(path)) {
@@ -143,6 +233,7 @@
       receive({event:'view_item',items:[{item_id:sku,price}],value:price});
     }
   }
+  const initialMarketing=marketing()==='yes';
   const initialConsent=read()==='yes';
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

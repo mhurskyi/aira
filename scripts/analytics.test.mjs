@@ -3,24 +3,24 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../public/aira-analytics.js',import.meta.url),'utf8');
-function simulate(host,consent='',rows=[],path='/size'){
- const elements=[],events={},cookies=new Map([['aira_metrics',consent]]);
+function simulate(host,consent='',rows=[],path='/size',meta='',safe=false){
+ const elements=[],events={},cookies=new Map([['aira_metrics',consent],['aira_meta',meta]]);
  const element=tag=>{const e={tag,setAttribute(){},appendChild(){},attachShadow:()=>element('shadow')};elements.push(e);return e};
- const document={head:element('head'),body:element('body'),createElement:element,addEventListener:(name,cb)=>events[name]=cb,
- querySelector:()=>null,referrer:'https://www.instagram.com/?secret=private',
+ const document={head:element('head'),body:element('body'),createElement:element,addEventListener:(name,cb)=>{const old=events[name];events[name]=e=>{old?.(e);cb(e)}},
+ querySelector:()=>null,referrer:safe?'https://www.instagram.com/':'https://www.instagram.com/?secret=private',
  get cookie(){return Array.from(cookies,kv=>kv.join('=')).join('; ')},
  set cookie(c){cookies.set(...c.split(';')[0].split('='))}};
  const window={dataLayer:rows};
- const ctx={window,document,URL,URLSearchParams,setTimeout:f=>f(),location:new URL('https://'+host+path+'?chest=99&email=private&utm_source=ig')};
+ const ctx={window,document,URL,URLSearchParams,setTimeout:f=>f(),location:new URL('https://'+host+path+(safe?'':'?chest=99&email=private&utm_source=ig'))};
  vm.runInNewContext(source,ctx);
  vm.runInNewContext(source,ctx);
- return {window,events,btn:t=>elements.find(e=>e.textContent===t).onclick(),scripts:()=>elements.filter(e=>e.tag==='script'),sent:()=>window.airaGA.filter(r=>r[0]==='event').map(e=>e[1]).join(',')};
+ return {window,events,boxes:elements.filter(e=>e.tag==='input'),btn:t=>elements.find(e=>e.textContent===t).onclick(),scripts:()=>elements.filter(e=>e.tag==='script'),sent:()=>window.airaGA.filter(r=>r[0]==='event').map(e=>e[1]).join(',')};
 }
 test('opt-in before loading, no fields, one tag and revocation',()=>{
  const s=simulate('wearaira.com');
  assert.equal(s.scripts().length,0);
  s.btn('Відхилити');assert.equal(s.scripts().length,0);
- s.btn('Дозволити');s.btn('Дозволити');
+ s.btn('Дозволити все');s.btn('Дозволити все');
  assert.equal(s.scripts().length,1);
  const shop=()=>s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=header-strip')}});
  shop();assert.equal(s.sent(),'shop_click');
@@ -47,4 +47,36 @@ test('one checkout event even when a native event arrives late',()=>{
  assert.equal(s.sent(),'begin_checkout');
  s.window.dataLayer.push({event:'begin_checkout',ecommerce:{items:[{item_id:'T-1'}]}});
  assert.equal(s.sent(),'begin_checkout');
+});
+test('GA-only users never load Meta, including existing consent',()=>{
+ const s=simulate('wearaira.com','yes',[],'/','',true);
+ assert.equal(s.scripts().length,1);assert.equal(s.window.fbq,undefined);
+ s.btn('Зберегти вибір');assert.equal(s.window.fbq,undefined);
+ s.boxes[1].checked=true;s.btn('Зберегти вибір');
+ assert.equal(s.scripts().length,2);
+ assert.equal(s.window.fbq.queue.filter(r=>r[2]==='PageView').length,1);
+});
+test('Meta-only commerce events, order deduplication and opt-out',()=>{
+ const s=simulate('shop.wearaira.com','no',[],'/kostium/','yes',true);
+ const cart=event=>s.window.dataLayer.push({event,ecommerce:{items:[{item_id:'TH-SM',price:1800,quantity:1,phone:'private'}],transaction_id:76,email:'private'}});
+ for(const event of ['view_item','view_item','add_to_cart','begin_checkout','remove_from_cart','purchase','purchase','callbackRequest'])cart(event);
+ assert.equal(s.window.airaGA,undefined);
+ assert.equal(s.scripts().length,1);
+ assert.equal(s.window.fbq.queue.filter(r=>r[0].startsWith('track')).map(r=>r[2]).join(','),'PageView,ViewContent,AddToCart,InitiateCheckout,RemoveFromCart,Purchase');
+ assert.doesNotMatch(JSON.stringify(s.window.fbq.queue),/private|email|phone/);
+ assert.equal(s.window.fbq.queue.at(-1)[3].value,1800);
+ s.btn('Відхилити');cart('add_to_cart');assert.equal(s.window.fbq.queue.at(-1)[1],'revoke');
+});
+test('private URL, unknown query and checkout tokens block Pixel',()=>{
+ for(const path of ['/checkout/private/','/search/?q=private','/size?chest=90','/account/']){
+  const s=simulate('shop.wearaira.com','no',[],path,'yes',true);
+  assert.equal(s.scripts().length,0);
+ }
+});
+test('both channels share the shop link without duplicating it',()=>{
+ const s=simulate('wearaira.com','yes',[],'/','yes',true);
+ assert.equal(s.scripts().length,2);
+ s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=hero')}});
+ assert.equal(s.sent(),'shop_click');
+ assert.equal(s.window.fbq.queue.at(-1)[2],'ShopClick');
 });
