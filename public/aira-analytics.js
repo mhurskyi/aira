@@ -66,6 +66,9 @@
     window.airaGA = [];
     function tag(){ window.airaGA.push(arguments); }
     tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_personalization:'denied',ad_user_data:'denied'});
+    // Apply these defaults before Google initializes its own page view.
+    tag('set',{page_location:page.href,page_referrer:ref,page_title:order?'AIRA checkout':'AIRA '+clean,
+      allow_google_signals:false,allow_ad_personalization_signals:false});
     tag('js',new Date());
     tag('config',id,{cookie_domain:domain, cookie_expires:15552000, allow_google_signals:false,
       allow_ad_personalization_signals:false,send_page_view:false,page_location:page.href,
@@ -73,7 +76,6 @@
     const send = (event,data={}) => {
       if(read()==='yes') tag('event',event,{...data,send_to:id});
     };
-    send('page_view');
     const script = document.createElement('script');
     script.async=true;
     script.src='https://www.googletagmanager.com/gtag/js?id='+id+'&l=airaGA';

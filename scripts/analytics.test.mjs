@@ -23,17 +23,17 @@ test('opt-in before loading, no fields, one tag and revocation',()=>{
  s.btn('Дозволити');s.btn('Дозволити');
  assert.equal(s.scripts().length,1);
  const shop=()=>s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=header-strip')}});
- shop();assert.equal(s.sent(),'page_view,shop_click');
+ shop();assert.equal(s.sent(),'shop_click');
  assert.doesNotMatch(JSON.stringify(s.window.airaGA),/chest|private/);
  assert.match(JSON.stringify(s.window.airaGA),/utm_source=ig/);
- s.btn('Відхилити');shop();assert.equal(s.sent(),'page_view,shop_click');
+ s.btn('Відхилити');shop();assert.equal(s.sent(),'shop_click');
 });
 test('shop sanitizes ecommerce and preserves original data layer',()=>{
  const payload=event=>({event,ecommerce:{transaction_id:35,value:2900,phone:'private',items:[{item_id:'FLC-NVY-SM',price:2900,email:'private'}]}});
  const s=simulate('shop.wearaira.com','yes',[payload('view_item')],'/checkout/secret-token/');
  for(const e of ['view_item','add_to_cart','begin_checkout','purchase','callbackRequest'])s.window.dataLayer.push(payload(e));
  assert.equal(s.window.dataLayer.length,6);
- assert.equal(s.sent(),'page_view,view_item,add_to_cart,begin_checkout,purchase');
+ assert.equal(s.sent(),'view_item,add_to_cart,begin_checkout,purchase');
  assert.doesNotMatch(JSON.stringify(s.window.airaGA),/private|secret-token/);
 });
 test('no tracking of admin, preview domains or declined consent',()=>{
