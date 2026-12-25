@@ -34,6 +34,9 @@
       button:focus-visible{outline:3px solid #1d6e9b;outline-offset:1px}
     `,root);
     if (shop) {
+      const offer = el('a','Публічна оферта',root);
+      offer.href='https://wearaira.com/offer';
+      offer.setAttribute('style','color:inherit;text-decoration:underline;padding:8px;display:inline-block');
       const policy = el('a','Політика конфіденційності',root);
       policy.href='https://wearaira.com/privacy';
       policy.setAttribute('style','color:inherit;text-decoration:underline;padding:8px;display:inline-block');
