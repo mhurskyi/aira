@@ -43,7 +43,7 @@
       #aira-fleece dialog::backdrop{background:#141413bb}
       #aira-fleece video{width:100%;height:auto;aspect-ratio:9/16;display:block}
       #aira-fleece dialog button{position:absolute;top:10px;right:10px;background:#201f1cdc;color:white;font-size:21px;line-height:1;border:0}
-      #aira-assist{scroll-margin-top:84px;margin:14px 0 18px;display:grid;gap:9px;clear:both}
+      #aira-assist{scroll-margin-top:min(280px,38vh);margin:14px 0 18px;display:grid;gap:9px;clear:both}
       #aira-assist a,#aira-fleece a{color:#363128;text-decoration:underline;text-underline-offset:3px}
       #aira-assist .af-offer{border-left:3px solid #2e9edc;padding:9px 12px;background:#ffffff65}
       #aira-assist small{font-size:13px;display:block;margin-top:4px}
