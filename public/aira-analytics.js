@@ -17,7 +17,7 @@
   };
   function init() {
     const root = el('div','',document.body).attachShadow({mode:'open'});
-    el('style',`
+    const css=el('style',`
       :host{display:block;text-align:center;background:#f4ebda;color:#363128;font:14px/1.45 Arial,sans-serif}
       button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:12px;text-decoration:underline}
       section{position:fixed;z-index:2147483600;left:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;
@@ -26,14 +26,21 @@
       label{display:flex;align-items:flex-start;gap:8px;margin:12px 0;cursor:pointer}input{flex:none;width:18px;height:18px;margin:1px 0;accent-color:#363128}
       p{margin:0 0 12px}div{display:flex;gap:6px;flex-wrap:wrap}div button{flex:1;border:1px solid #363128;border-radius:32px;
         min-width:86px;min-height:44px;padding:7px 3px;font-size:13px;text-decoration:none}div button:hover{background:#363128;color:#fff}
+      [hidden]{display:none!important}
+      section.inline{position:static;box-shadow:none;width:100%;max-height:none;margin:0 0 10px}
+      section{padding:10px 12px}
+      p{margin:0 0 6px;font-size:13px;line-height:1.4}
+      div button{min-width:74px;font-size:12px}
       button:focus-visible{outline:3px solid #1d6e9b;outline-offset:1px}
     `,root);
     const settings = el('button','Налаштування аналітики',root);
     const panel = el('section','',root);
     panel.setAttribute('aria-label','Згода на аналітику');
-    el('p','Cookie на сайті AIRA та в магазині. Оберіть, що дозволити. Змінити вибір можна внизу сторінки.',panel);
+    el('p','Cookie для аналітики та реклами AIRA. Вибір можна змінити внизу сторінки.',panel);
+    const choices=el('article','',panel);
+    choices.hidden=true;
     const option=(title,on)=>{
-      const label=el('label','',panel);
+      const label=el('label','',choices);
       const box=el('input','',label);
       box.type='checkbox';
       box.checked=on;
@@ -43,11 +50,26 @@
     const google=option('Google Analytics — відвідування та покупки',read()==='yes');
     const meta=option('Meta Pixel — ефективність реклами та показ релевантних оголошень у Facebook й Instagram',marketing()==='yes');
     const group = el('div','',panel);
-    const no = el('button','Відхилити',group), selected=el('button','Зберегти вибір',group), yes = el('button','Дозволити все',group);
+    const no = el('button','Відхилити',group), edit=el('button','Налаштувати',group), selected=el('button','Зберегти вибір',group), yes = el('button','Дозволити все',group);
     panel.hidden = !!read() && !!marketing();
+    selected.hidden=true;
+    const expand=()=>{
+      choices.hidden=false; edit.hidden=true; selected.hidden=false;
+      google.focus();
+    };
+    edit.onclick=expand;
+    const header=shop && document.querySelector('.product__block--header');
+    if(header && !panel.hidden){
+      const host=document.createElement('div');
+      header.prepend(host);
+      const inline=host.attachShadow({mode:'open'});
+      inline.append(css.cloneNode(true),panel);
+      panel.className='inline';
+    }
     settings.onclick = () => {
+      if(panel.className==='inline'){root.appendChild(panel);panel.className='';}
       google.checked=read()==='yes';meta.checked=marketing()==='yes';
-      panel.hidden = false; google.focus();
+      panel.hidden = false; expand();
     };
     const clear=keys=>{
       for (const key of keys) for (const d of [domain,location.hostname])

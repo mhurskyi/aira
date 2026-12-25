@@ -13,7 +13,92 @@
     LC: "long",
     LR: "long",
   };
+  // Only the two fleece colourways. No tracking, cookies or checkout changes.
+  const freeShipping = true; // Switch off after the 10th qualifying order in Horoshop.
+  function fleece(sku) {
+    const navy = sku.startsWith('FLC-NVY-');
+    const title = document.querySelector('h1[itemprop="name"]');
+    if (!title || document.getElementById('aira-fleece')) return;
+    const make = (tag, parent, text) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    };
+    const link = (p, label, href) => {
+      const a = make('a', p, label);
+      a.href = href;
+      return a;
+    };
+    const top = make('div');
+    top.id = 'aira-fleece';
+    make('style', top, `
+      #aira-fleece,#aira-assist{color:#363128;text-align:left;font:inherit;font-size:14px;line-height:1.45;letter-spacing:normal;text-transform:none}
+      #aira-fleece{margin:10px 0 6px}
+      #aira-fleece .af-line{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+      #aira-fleece strong{font-size:19px}
+      #aira-fleece button{font:inherit;font-weight:600;color:#363128;border:1px solid #9a8e78;background:transparent;border-radius:22px;padding:9px 14px;cursor:pointer;min-height:42px}
+      #aira-fleece button:hover{background:#fff7}
+      #aira-fleece dialog{padding:0;border:0;background:#17191c;border-radius:9px;width:min(90vw,46vh,450px);max-height:94vh;overflow:auto;position:fixed;inset:0;margin:auto}
+      #aira-fleece dialog::backdrop{background:#141413bb}
+      #aira-fleece video{width:100%;height:auto;aspect-ratio:9/16;display:block}
+      #aira-fleece dialog button{position:absolute;top:10px;right:10px;background:#201f1cdc;color:white;font-size:21px;line-height:1;border:0}
+      #aira-assist{margin:14px 0 18px;display:grid;gap:9px;clear:both}
+      #aira-assist a,#aira-fleece a{color:#363128;text-decoration:underline;text-underline-offset:3px}
+      #aira-assist .af-offer{border-left:3px solid #2e9edc;padding:9px 12px;background:#ffffff65}
+      #aira-assist small{font-size:13px;display:block;margin-top:4px}
+      #aira-fleece .af-other{display:inline-block;margin:9px 0 2px;font-size:13px}
+    `);
+    const line = make('div', top);
+    line.className = 'af-line';
+    // Mirror the live price above the mobile gallery. The shop remains the source of truth.
+    const price = document.querySelector('.product__block--orderBox')?.innerText.match(/[\d][\d\s.,]*грн/);
+    if (price) make('strong', line, price[0]);
+    const play = make('button', line, '▷  Відео на моделі');
+    play.type = 'button';
+    const modal = make('dialog', top);
+    modal.setAttribute('aria-label','Костюм у русі');
+    const video = make('video',modal);
+    video.controls = video.muted = video.playsInline = true;
+    video.preload = 'none';
+    const close = make('button',modal,'×');
+    close.type='button';
+    close.setAttribute('aria-label','Закрити відео');
+    close.onclick=()=>modal.close();
+    modal.onclick=e=>{if(e.target===modal) modal.close()};
+    modal.onclose=()=>video.pause();
+    play.onclick=()=>{
+      const url=origin+'/fleece/'+(navy?'Street':'KSU')+'.mp4';
+      if (!modal.showModal) { window.open(url,'_blank','noopener'); return; }
+      if (!video.src) video.src=url;
+      modal.showModal();
+      video.play().catch(()=>{});
+    };
+    link(top, navy?'Також у бежевому кольорі':'Також у темно-синьому кольорі',
+      '/kostium-aira-na-flisi-z-knopkamy-'+(navy?'bezhevyi':'temno-synii')+'/').className='af-other';
+    const info = make('section');
+    info.id='aira-assist';
+    if (freeShipping) {
+      const offer=make('div',info);
+      offer.className='af-offer';
+      make('strong',offer,'Доставка до відділення Нової пошти за наш рахунок');
+      make('small',offer,'Для перших 10 замовлень цього костюма по Україні. Бежевий і темно-синій кольори разом. Доставку оплачуємо під час відправлення. Комісію за післяплату сплачує покупець.');
+    }
+    make('div',info,'Можна оглянути посилку й оплатити у відділенні. Під час оформлення виберіть «Післяплата».');
+    link(info,'Обмін і повернення протягом 14 днів','/obmin-ta-povernennya/');
+    link(info,'Запитати про розмір в Instagram','https://ig.me/m/aira.ukraine');
+    const mount=()=>{
+      const header=document.querySelector('.product__block--header, .product__section--header');
+      const order=document.querySelector('.product__block--orderBox, .product__section--order');
+      if(header && !top.isConnected) header.appendChild(top);
+      if(order && !info.isConnected) order.after(info);
+    };
+    mount();
+    new MutationObserver(mount).observe(document.querySelector('.product')||document.body,{subtree:true,childList:true});
+  }
   const start = () => {
+    const sku = document.querySelector('meta[itemprop="sku"]')?.content || '';
+    if (/^FLC-(NVY|BGE)-(SM|ML)$/.test(sku)) return fleece(sku);
     const key = document
       .querySelector('meta[itemprop="sku"]')
       ?.content?.split("-")[0];
