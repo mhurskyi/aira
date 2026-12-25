@@ -18,6 +18,7 @@ export const BRAND = {
 export const CONTACTS = {
   email: 'hello@wearaira.com',
   telegram: { handle: '@wear_aira', url: 'https://t.me/wear_aira' },
+  tiktok: { handle: '@aira.ukraine', url: 'https://www.tiktok.com/@aira.ukraine' },
   instagram: { handle: '@aira.ukraine', url: 'https://www.instagram.com/aira.ukraine/' },
   threads: { handle: '@weare.aira', url: 'https://www.threads.net/@weare.aira' },
 };

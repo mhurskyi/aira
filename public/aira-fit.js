@@ -118,8 +118,330 @@
     mount();
     new MutationObserver(mount).observe(document.querySelector('.product')||document.body,{subtree:true,childList:true});
   }
+  // Horoshop has separate variant pages for these sizes. Never change the cart directly.
+  const sizeGroups = {
+  "ZIP-OLB": [
+    [
+      "ZIP-OLB-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-zip-olyvkovyi-bezhevyi/"
+    ],
+    [
+      "ZIP-OLB-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-zip-olyvkovyi-bezhevyi/555/"
+    ],
+    [
+      "ZIP-OLB-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-zip-olyvkovyi-bezhevyi/556/"
+    ]
+  ],
+  "ZIP-BOL": [
+    [
+      "ZIP-BOL-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-olyvkovyi/"
+    ],
+    [
+      "ZIP-BOL-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-olyvkovyi/558/"
+    ],
+    [
+      "ZIP-BOL-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-olyvkovyi/559/"
+    ]
+  ],
+  "ZIP-BRB": [
+    [
+      "ZIP-BRB-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-zip-bordo-bezhevyi/"
+    ],
+    [
+      "ZIP-BRB-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-zip-bordo-bezhevyi/561/"
+    ],
+    [
+      "ZIP-BRB-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-zip-bordo-bezhevyi/562/"
+    ]
+  ],
+  "ZIP-BBR": [
+    [
+      "ZIP-BBR-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-bordo/563/"
+    ],
+    [
+      "ZIP-BBR-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-bordo/564/"
+    ],
+    [
+      "ZIP-BBR-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-zip-bezhevyi-bordo/565/"
+    ]
+  ],
+  "HOOD-OLB": [
+    [
+      "HOOD-OLB-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-hood-olyvkovyi-bezhevyi/"
+    ],
+    [
+      "HOOD-OLB-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-hood-olyvkovyi-bezhevyi/567/"
+    ],
+    [
+      "HOOD-OLB-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-hood-olyvkovyi-bezhevyi/568/"
+    ]
+  ],
+  "HOOD-BOL": [
+    [
+      "HOOD-BOL-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-olyvkovyi/"
+    ],
+    [
+      "HOOD-BOL-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-olyvkovyi/570/"
+    ],
+    [
+      "HOOD-BOL-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-olyvkovyi/571/"
+    ]
+  ],
+  "HOOD-BRB": [
+    [
+      "HOOD-BRB-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-hood-bordo-bezhevyi/"
+    ],
+    [
+      "HOOD-BRB-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-hood-bordo-bezhevyi/573/"
+    ],
+    [
+      "HOOD-BRB-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-hood-bordo-bezhevyi/574/"
+    ]
+  ],
+  "HOOD-BBR": [
+    [
+      "HOOD-BBR-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-bordo/575/"
+    ],
+    [
+      "HOOD-BBR-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-bordo/576/"
+    ],
+    [
+      "HOOD-BBR-LX",
+      "L/XL",
+      "/sportyvnyi-kostium-aira-hood-bezhevyi-bordo/577/"
+    ]
+  ],
+  "MOOD-GRY": [
+    [
+      "MOOD-GRY-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-mood-siryi-melanzh/"
+    ],
+    [
+      "MOOD-GRY-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-mood-siryi-melanzh/579/"
+    ]
+  ],
+  "MOOD-ORG": [
+    [
+      "MOOD-ORG-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-mood-pomaranchevyi/"
+    ],
+    [
+      "MOOD-ORG-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-mood-pomaranchevyi/581/"
+    ]
+  ],
+  "MOOD-BLU": [
+    [
+      "MOOD-BLU-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-mood-nebesno-blakytnyi/"
+    ],
+    [
+      "MOOD-BLU-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-mood-nebesno-blakytnyi/583/"
+    ]
+  ],
+  "MOOD-YEL": [
+    [
+      "MOOD-YEL-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-mood-vershkovo-zhovtyi/"
+    ],
+    [
+      "MOOD-YEL-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-mood-vershkovo-zhovtyi/585/"
+    ]
+  ],
+  "MOOD-BEG": [
+    [
+      "MOOD-BEG-SM",
+      "S/M",
+      "/sportyvnyi-kostium-aira-mood-bezhevyi/"
+    ],
+    [
+      "MOOD-BEG-ML",
+      "M/L",
+      "/sportyvnyi-kostium-aira-mood-bezhevyi/587/"
+    ]
+  ],
+  "TB-LEG": [
+    [
+      "TB-LEG-S",
+      "S",
+      "/termolosyny-zhinochi-chornyi/"
+    ],
+    [
+      "TB-LEG-M",
+      "M",
+      "/termolosyny-zhinochi-chornyi/633/"
+    ],
+    [
+      "TB-LEG-L",
+      "L",
+      "/termolosyny-zhinochi-chornyi/634/"
+    ],
+    [
+      "TB-LEG-XL",
+      "XL",
+      "/termolosyny-zhinochi-chornyi/635/"
+    ]
+  ],
+  "TB-LNG": [
+    [
+      "TB-LNG-S",
+      "S",
+      "/termolonhsliv-zhinochyi-chornyi/636/"
+    ],
+    [
+      "TB-LNG-M",
+      "M",
+      "/termolonhsliv-zhinochyi-chornyi/637/"
+    ],
+    [
+      "TB-LNG-L",
+      "L",
+      "/termolonhsliv-zhinochyi-chornyi/638/"
+    ],
+    [
+      "TB-LNG-XL",
+      "XL",
+      "/termolonhsliv-zhinochyi-chornyi/639/"
+    ]
+  ],
+  "TB-TEE": [
+    [
+      "TB-TEE-S",
+      "S",
+      "/termofutbolka-zhinocha-chornyi/"
+    ],
+    [
+      "TB-TEE-M",
+      "M",
+      "/termofutbolka-zhinocha-chornyi/641/"
+    ],
+    [
+      "TB-TEE-L",
+      "L",
+      "/termofutbolka-zhinocha-chornyi/642/"
+    ],
+    [
+      "TB-TEE-XL",
+      "XL",
+      "/termofutbolka-zhinocha-chornyi/643/"
+    ]
+  ],
+  "TB-SHO": [
+    [
+      "TB-SHO-S",
+      "S",
+      "/termoshorty-zhinochi-chornyi/"
+    ],
+    [
+      "TB-SHO-M",
+      "M",
+      "/termoshorty-zhinochi-chornyi/645/"
+    ],
+    [
+      "TB-SHO-L",
+      "L",
+      "/termoshorty-zhinochi-chornyi/646/"
+    ],
+    [
+      "TB-SHO-XL",
+      "XL",
+      "/termoshorty-zhinochi-chornyi/647/"
+    ]
+  ]
+};
+  function showSizes(sku) {
+    const group = sizeGroups[sku.slice(0, sku.lastIndexOf('-'))];
+    if (!group || !group.some(([id]) => id === sku)) return;
+    const area = document.querySelector('.product') || document.body;
+    const mount = () => {
+      const anchor = area.querySelector('.product__section--modifications,.product__block--modifications') ||
+        area.querySelector('.product__section--order,.product__block--orderBox');
+      const old = document.getElementById('aira-sizes');
+      if (!anchor || /Розмір|Размер|\bSize\b/i.test(anchor.textContent)) {
+        old?.remove();
+        return;
+      }
+      if (old) return;
+      const nav = document.createElement('nav');
+      nav.id = 'aira-sizes';
+      nav.setAttribute('aria-label','Розмір виробу');
+      nav.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0 4px';
+      nav.textContent='Розмір';
+      for (const [id, label, path] of group) {
+        const active = id === sku;
+        const item = document.createElement(active ? 'span' : 'a');
+        if (active) item.setAttribute('aria-current','page');
+        else item.href = path;
+        item.textContent = label;
+        item.style.cssText='display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:0 9px;border:1px solid #655f53;border-radius:4px;font-weight:600;text-decoration:none;'+
+          (active ? 'background:#363128;color:#fff' : 'background:#fff;color:#363128');
+        nav.append(item);
+      }
+      if (anchor.className.includes('modifications')) anchor.after(nav);
+      else anchor.before(nav);
+    };
+    mount();
+    new MutationObserver(mount).observe(area,{childList:true,subtree:true});
+  }
   const start = () => {
     const sku = document.querySelector('meta[itemprop="sku"]')?.content || '';
+    if (document.querySelector('h1[itemprop="name"]')) showSizes(sku);
     if (/^FLC-(NVY|BGE)-(SM|ML)$/.test(sku)) return fleece(sku);
     const key = document
       .querySelector('meta[itemprop="sku"]')
