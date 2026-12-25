@@ -43,7 +43,7 @@
       #aira-fleece dialog::backdrop{background:#141413bb}
       #aira-fleece video{width:100%;height:auto;aspect-ratio:9/16;display:block}
       #aira-fleece dialog button{position:absolute;top:10px;right:10px;background:#201f1cdc;color:white;font-size:21px;line-height:1;border:0}
-      #aira-assist{margin:14px 0 18px;display:grid;gap:9px;clear:both}
+      #aira-assist{scroll-margin-top:84px;margin:14px 0 18px;display:grid;gap:9px;clear:both}
       #aira-assist a,#aira-fleece a{color:#363128;text-decoration:underline;text-underline-offset:3px}
       #aira-assist .af-offer{border-left:3px solid #2e9edc;padding:9px 12px;background:#ffffff65}
       #aira-assist small{font-size:13px;display:block;margin-top:4px}
@@ -74,6 +74,10 @@
       modal.showModal();
       video.play().catch(()=>{});
     };
+    if(freeShipping) {
+      const promo=link(top,'Перші 10 замовлень — доставка за наш рахунок','#aira-assist');
+      promo.style.cssText='display:block;font-size:13px;margin-top:8px;font-weight:600';
+    }
     link(top, navy?'Також у бежевому кольорі':'Також у темно-синьому кольорі',
       '/kostium-aira-na-flisi-z-knopkamy-'+(navy?'bezhevyi':'temno-synii')+'/').className='af-other';
     const info = make('section');
@@ -82,14 +86,14 @@
       const offer=make('div',info);
       offer.className='af-offer';
       make('strong',offer,'Доставка до відділення Нової пошти за наш рахунок');
-      make('small',offer,'Для перших 10 замовлень цього костюма по Україні. Бежевий і темно-синій кольори разом. Доставку оплачуємо під час відправлення. Комісію за післяплату сплачує покупець.');
+      make('small',offer,'Перші 10 замовлень по Україні — спільно для обох кольорів. Навіть якщо в кошику вказано тариф перевізника, доставку оплатимо ми під час відправлення. Комісію за післяплату сплачує покупець.');
     }
     make('div',info,'Можна оглянути посилку й оплатити у відділенні. Під час оформлення виберіть «Післяплата».');
     link(info,'Обмін і повернення протягом 14 днів','/obmin-ta-povernennya/');
     link(info,'Запитати про розмір в Instagram','https://ig.me/m/aira.ukraine');
     const mount=()=>{
       const header=document.querySelector('.product__block--header, .product__section--header');
-      const order=document.querySelector('.product__block--orderBox, .product__section--order');
+      const order=document.querySelector('.product__block--orderBox .product-card__order-box') || document.querySelector('.product__block--orderBox, .product__section--order');
       if(header && !top.isConnected) header.appendChild(top);
       if(order && !info.isConnected) order.after(info);
     };
