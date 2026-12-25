@@ -33,6 +33,11 @@
       div button{min-width:74px;font-size:12px}
       button:focus-visible{outline:3px solid #1d6e9b;outline-offset:1px}
     `,root);
+    if (shop) {
+      const policy = el('a','Політика конфіденційності',root);
+      policy.href='https://wearaira.com/privacy';
+      policy.setAttribute('style','color:inherit;text-decoration:underline;padding:8px;display:inline-block');
+    }
     const settings = el('button','Налаштування аналітики',root);
     const panel = el('section','',root);
     panel.setAttribute('aria-label','Згода на аналітику');
