@@ -45,8 +45,18 @@
       #aira-fleece dialog button{position:absolute;top:10px;right:10px;background:#201f1cdc;color:white;font-size:21px;line-height:1;border:0}
       #aira-assist{scroll-margin-top:min(280px,38vh);margin:14px 0 18px;display:grid;gap:9px;clear:both}
       #aira-assist a,#aira-fleece a{color:#363128;text-decoration:underline;text-underline-offset:3px}
-      #aira-assist .af-offer{border-left:3px solid #2e9edc;padding:9px 12px;background:#ffffff65}
-      #aira-assist small{font-size:13px;display:block;margin-top:4px}
+      #aira-assist .af-offer{background:#faf6ee;border:1px solid #d9caad;border-radius:8px;padding:14px 15px 0;min-width:0}
+      #aira-assist .af-head{display:flex;align-items:center;gap:10px}
+      #aira-assist .af-head svg{flex:none;color:#1d6e9b;width:30px;height:30px}
+      #aira-assist .af-head strong{font-size:clamp(17px,4.8vw,20px);font-weight:700;line-height:1.2;letter-spacing:-.025em}
+      #aira-assist .af-lead{margin:7px 0 12px;font-size:14px;line-height:1.45}
+      #aira-assist details{border-top:1px solid #e3d8c5}
+      #aira-assist summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:#1d6e9b;cursor:pointer;font-weight:600;list-style:none}
+      #aira-assist summary::-webkit-details-marker{display:none}
+      #aira-assist summary:focus-visible{outline:2px solid #1d6e9b;outline-offset:2px}
+      #aira-assist summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 5px 0}
+      #aira-assist details[open] summary:after{transform:rotate(225deg);margin:5px 5px 0 0}
+      #aira-assist details p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#363128}
       #aira-fleece .af-other{display:inline-block;margin:9px 0 2px;font-size:13px}
     `);
     const line = make('div', top);
@@ -85,8 +95,16 @@
     if (freeShipping) {
       const offer=make('div',info);
       offer.className='af-offer';
-      make('strong',offer,'Доставка до відділення Нової пошти за наш рахунок');
-      make('small',offer,'Перші 10 замовлень по Україні — спільно для обох кольорів. Навіть якщо в кошику вказано тариф перевізника, доставку оплатимо ми під час відправлення. Комісію за післяплату сплачує покупець.');
+      const head=make('div',offer);
+      head.className='af-head';
+      head.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11V7h15v15h-7m-6 0H4v-3M1 15h8m10-4h6l5 6v5h-2m-6 0h-3m4-11v6h7"/><circle cx="9" cy="22" r="3"/><circle cx="25" cy="22" r="3"/></svg>';
+      make('strong',head,'Безкоштовна доставка');
+      make('div',offer,'До відділення Нової пошти по Україні для перших 10 замовлень.').className='af-lead';
+      const terms=make('details',offer);
+      make('summary',terms,'Умови акції');
+      make('p',terms,'Рахуємо перші 10 замовлень цього костюма в обох кольорах разом — темно-синьому та бежевому.');
+      make('p',terms,'Доставку оплачуємо ми під час відправлення, навіть якщо в кошику вказано тариф перевізника.');
+      make('p',terms,'Якщо оберете післяплату, комісію за переказ коштів сплачуєте ви.');
     }
     make('div',info,'Можна оглянути посилку й оплатити у відділенні. Під час оформлення виберіть «Післяплата».');
     link(info,'Обмін і повернення протягом 14 днів','/obmin-ta-povernennya/');
