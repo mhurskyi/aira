@@ -7,7 +7,7 @@ function simulate(host,consent='',rows=[],path='/size',meta='',safe=false){
  const elements=[],events={},cookies=new Map([['aira_metrics',consent],['aira_meta',meta]]);
  const element=tag=>{const e={tag,setAttribute(){},appendChild(){},attachShadow:()=>element('shadow')};elements.push(e);return e};
  const document={head:element('head'),body:element('body'),createElement:element,addEventListener:(name,cb)=>{const old=events[name];events[name]=e=>{old?.(e);cb(e)}},
- querySelector:()=>null,referrer:safe?'https://www.instagram.com/':'https://www.instagram.com/?secret=private',
+ querySelector:s=>s.startsWith('h1')?{}:null,referrer:safe?'https://www.instagram.com/':'https://www.instagram.com/?secret=private',
  get cookie(){return Array.from(cookies,kv=>kv.join('=')).join('; ')},
  set cookie(c){cookies.set(...c.split(';')[0].split('='))}};
  const window={dataLayer:rows};
@@ -79,4 +79,18 @@ test('both channels share the shop link without duplicating it',()=>{
  s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=hero')}});
  assert.equal(s.sent(),'shop_click');
  assert.equal(s.window.fbq.queue.at(-1)[2],'ShopClick');
+});
+test('fleece landing only after GA consent and once per document',()=>{
+ const path='/kostium-aira-na-flisi-z-knopkamy-temno-synii/?utm_campaign=aira_navy_purchase&fbclid=test';
+ const s=simulate('shop.wearaira.com','',[],path,'',true);
+ assert.equal(s.scripts().length,0);
+ s.btn('Відхилити');
+ assert.equal(s.window.airaGA,undefined);
+ s.btn('Дозволити все');s.btn('Дозволити все');
+ assert.equal(s.sent(),'fleece_landing');
+ s.events['aira:size-picker']();
+ assert.equal(s.sent(),'fleece_landing,fleece_size_open');
+ assert.doesNotMatch(JSON.stringify(s.window.airaGA),/fbclid/);
+ s.btn('Відхилити');s.events['aira:size-picker']();
+ assert.equal(s.sent(),'fleece_landing,fleece_size_open');
 });

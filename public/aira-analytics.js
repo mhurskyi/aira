@@ -197,6 +197,12 @@
     script.src='https://www.googletagmanager.com/gtag/js?id='+id+'&l=airaGA';
     document.head.appendChild(script);
     observe(send,read,initialConsent);
+    // Only a currently rendered product after analytics opt-in. No URL, click ID or size.
+    if(shop && /^\/kostium-aira-na-flisi-z-knopkamy-(temno-synii|bezhevyi)\/(?:\d+\/)?$/.test(path)
+        && document.querySelector('h1[itemprop="name"]')){
+      send('fleece_landing');
+      document.addEventListener('aira:size-picker',()=>send('fleece_size_open'));
+    }
   }
   function observe(send,permission,wasAllowed) {
     const path=location.pathname;

@@ -116,6 +116,57 @@
       if(order && !info.isConnected) order.after(info);
     };
     mount();
+    // Use the native variant picker and cart. Never add the preselected size on a shortcut tap.
+    const quick=make('button',document.body);
+    quick.type='button';
+    quick.id='aira-buy-shortcut';
+    quick.hidden=true;
+    make('style',top,`
+      #aira-buy-shortcut{display:none}
+      @media(max-width:767px){
+        #aira-buy-shortcut:not([hidden]){
+          display:block;position:fixed;z-index:90;left:12px;right:12px;
+          bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);
+          background:#252d39;color:#fffaf1;border:1px solid #ffffff55;border-radius:28px;
+          box-shadow:0 3px 15px #17191c33;line-height:1.3;font-family:inherit;
+          font-size:16px;font-weight:600;min-height:50px;padding:12px;
+        }
+        #aira-buy-shortcut:focus-visible{outline:3px solid #2e9edc;outline-offset:2px}
+      }
+    `);
+    const orderBox=()=>document.querySelector('.product__block--orderBox');
+    const picker=()=>document.querySelector('.product__block--modifications .modification__button--active')
+      || document.querySelector('.modification__button--active');
+    function refresh(){
+      const box=orderBox();
+      const buy=box?.querySelector('button.j-buy-button-add');
+      const amount=box?.innerText.match(/[\d][\d\s.,]*грн/)?.[0];
+      const label='Купити — '+amount;
+      if(amount && quick.textContent!==label)quick.textContent=label;
+      quick.hidden=!buy || buy.disabled || !amount || !buy.getClientRects().length ||
+        !picker() || modal.open || buy.getBoundingClientRect().top<innerHeight ||
+        !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden]):not([aria-hidden="true"])');
+    }
+    quick.onclick=()=>{
+      const size=picker();
+      if(!size)return;
+      size.focus({preventScroll:true});
+      size.scrollIntoView({block:'center',behavior:'instant'});
+      refresh();
+      quick.dispatchEvent(new CustomEvent('aira:size-picker',{bubbles:true}));
+    };
+    let pending=false;
+    const schedule=()=>{
+      if(pending)return;
+      pending=true;
+      requestAnimationFrame(()=>{pending=false;refresh()});
+    };
+    addEventListener('scroll',schedule,{passive:true});
+    addEventListener('resize',schedule);
+    addEventListener('load',schedule);
+    addEventListener('pageshow',schedule);
+    new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','disabled','class','aria-hidden']});
+    schedule();
     new MutationObserver(mount).observe(document.querySelector('.product')||document.body,{subtree:true,childList:true});
   }
   // Horoshop has separate variant pages for these sizes. Never change the cart directly.
