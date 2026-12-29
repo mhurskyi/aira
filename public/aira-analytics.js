@@ -21,7 +21,7 @@
       :host{display:block;text-align:center;background:#f4ebda;color:#363128;font:14px/1.4 Arial,sans-serif}
       button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:12px;text-decoration:underline}
       section{position:fixed;z-index:95;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--buy-gap,0px));
-        box-sizing:border-box;width:min(402px,100vw - 24px);overflow:auto;max-height:65vh;max-height:min(65dvh,100dvh - 36px - var(--buy-gap,0px));
+        box-sizing:border-box;right:12px;max-width:402px;overflow:auto;max-height:65vh;max-height:min(65dvh,100dvh - 36px - var(--buy-gap,0px));
         background:#fffaf1;color:#252d39;border:1px solid #d9cdb8;border-radius:16px;
         padding:10px;box-shadow:0 4px 22px #17191c21;text-align:left}
       p{margin:0 2px 8px;text-align:center;font:14px/1.35 Arial,sans-serif;text-wrap:balance}
@@ -29,13 +29,13 @@
       label{display:flex;align-items:flex-start;gap:9px;margin:12px 3px;cursor:pointer}
       input{flex:none;width:19px;height:19px;margin:0;accent-color:#252d39}
       div{display:flex;gap:6px;flex-wrap:wrap}
-      div button{flex:auto;min-height:44px;padding:6px 8px;border-radius:24px;border:1px solid #252d39;
+      div button{flex:auto;min-height:44px;padding:6px 5px;border-radius:24px;border:1px solid #252d39;
         font-size:13px;font-weight:600;text-decoration:none}
       div button:first-child{color:#fffaf1;background:#252d39}
       div button:nth-child(3){border-color:transparent;text-decoration:underline;text-underline-offset:3px}
       button:focus-visible,a:focus-visible{outline:3px solid #2485bd;outline-offset:1px}
       [hidden]{display:none!important}
-      @media(max-width:374px){section{left:6px;width:calc(100vw - 12px);padding:8px}div{gap:2px}div button{padding:5px;font-size:12px}p{font-size:13px}}
+      @media(max-width:374px){section{left:6px;right:6px;padding:8px}div{gap:2px}div button{padding:3px;font-size:12px}p{font-size:13px}}
       @media(max-width:767px){:host{padding-bottom:var(--panel-space,0px)}}
     `,root);
     if (shop) {
