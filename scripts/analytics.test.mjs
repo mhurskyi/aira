@@ -14,7 +14,7 @@ function simulate(host,consent='',rows=[],path='/size',meta='',safe=false,ref='h
  const ctx={window,document,URL,URLSearchParams,setTimeout:f=>f(),location:new URL('https://'+host+path+(safe?'':'?chest=99&email=private&utm_source=ig'))};
  vm.runInNewContext(source,ctx);
  vm.runInNewContext(source,ctx);
- return {window,events,boxes:elements.filter(e=>e.tag==='input'),btn:t=>elements.find(e=>e.textContent===t).onclick(),scripts:()=>elements.filter(e=>e.tag==='script'),sent:()=>window.airaGA.filter(r=>r[0]==='event').map(e=>e[1]).join(',')};
+ return {window,events,panel:elements.find(e=>e.tag==='section'),boxes:elements.filter(e=>e.tag==='input'),btn:t=>elements.find(e=>e.textContent===t).onclick(),scripts:()=>elements.filter(e=>e.tag==='script'),sent:()=>window.airaGA.filter(r=>r[0]==='event').map(e=>e[1]).join(',')};
 }
 test('opt-in before loading, no fields, one tag and revocation',()=>{
  const s=simulate('wearaira.com');
@@ -130,5 +130,17 @@ test('Basic Consent Mode v2 on both sites: default, update, revoke, re-grant',()
   assert.equal(s.window['ga-disable-G-PQB8H2N7Q7'],false);
   assert.equal(q.filter(r=>r[0]==='config').length,1);
   assert.equal(s.sent(),'page_view');
+ }
+});
+
+test('Cookie settings link reopens the banner without changing stored choices',()=>{
+ for(const host of ['shop.wearaira.com','wearaira.com']){
+  const saved=simulate(host,'no',[],'/','no',true);
+  assert.equal(saved.panel.hidden,true);
+  const link=simulate(host,'no',[],'/#cookies','no',true);
+  assert.equal(link.panel.hidden,false);
+  assert.equal(link.scripts().length,0);
+  link.btn('Відхилити');
+  assert.equal(link.panel.hidden,true);
  }
 });

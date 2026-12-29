@@ -67,7 +67,11 @@
     const group = el('div','',panel);
     const yes=el('button','Дозволити все',group), no=el('button','Відхилити',group),
       edit=el('button','Налаштувати',group), selected=el('button','Зберегти вибір',group);
-    panel.hidden = !!read() && !!marketing();
+    // A shareable settings link can reopen the banner without resetting saved consent.
+    panel.hidden = !!read() && !!marketing() && location.hash!=='#cookies';
+    window.addEventListener?.('hashchange',()=>{
+      if(location.hash==='#cookies')panel.hidden=false;
+    });
     selected.hidden=true;
     const expand=()=>{
       choices.hidden=false; edit.hidden=true; yes.hidden=true; selected.hidden=false;
