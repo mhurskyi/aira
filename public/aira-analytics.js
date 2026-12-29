@@ -17,21 +17,26 @@
   };
   function init() {
     const root = el('div','',document.body).attachShadow({mode:'open'});
-    const css=el('style',`
-      :host{display:block;text-align:center;background:#f4ebda;color:#363128;font:14px/1.45 Arial,sans-serif}
+    el('style',`
+      :host{display:block;text-align:center;background:#f4ebda;color:#363128;font:14px/1.4 Arial,sans-serif}
       button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:12px;text-decoration:underline}
-      section{position:fixed;z-index:2147483600;left:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;
-        width:min(425px,100vw - 24px);max-height:80vh;overflow:auto;background:#f7f2e9;color:#363128;border:1px solid #d9caad;
-        padding:16px 18px;border-radius:6px;text-align:left;box-shadow:0 3px 22px #19150d21}
-      label{display:flex;align-items:flex-start;gap:8px;margin:12px 0;cursor:pointer}input{flex:none;width:18px;height:18px;margin:1px 0;accent-color:#363128}
-      p{margin:0 0 12px}div{display:flex;gap:6px;flex-wrap:wrap}div button{flex:1;border:1px solid #363128;border-radius:32px;
-        min-width:86px;min-height:44px;padding:7px 3px;font-size:13px;text-decoration:none}div button:hover{background:#363128;color:#fff}
+      section{position:fixed;z-index:95;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--buy-gap,0px));
+        box-sizing:border-box;width:min(402px,100vw - 24px);overflow:auto;max-height:65vh;max-height:min(65dvh,100dvh - 36px - var(--buy-gap,0px));
+        background:#fffaf1;color:#252d39;border:1px solid #d9cdb8;border-radius:16px;
+        padding:10px;box-shadow:0 4px 22px #17191c21;text-align:left}
+      p{margin:0 2px 8px;text-align:center;font:14px/1.35 Arial,sans-serif;text-wrap:balance}
+      p a{color:inherit;text-underline-offset:3px}
+      label{display:flex;align-items:flex-start;gap:9px;margin:12px 3px;cursor:pointer}
+      input{flex:none;width:19px;height:19px;margin:0;accent-color:#252d39}
+      div{display:flex;gap:6px;flex-wrap:wrap}
+      div button{flex:auto;min-height:44px;padding:6px 8px;border-radius:24px;border:1px solid #252d39;
+        font-size:13px;font-weight:600;text-decoration:none}
+      div button:first-child{color:#fffaf1;background:#252d39}
+      div button:nth-child(3){border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+      button:focus-visible,a:focus-visible{outline:3px solid #2485bd;outline-offset:1px}
       [hidden]{display:none!important}
-      section.inline{position:static;box-shadow:none;width:100%;max-height:none;margin:0 0 10px}
-      section{padding:10px 12px}
-      p{margin:0 0 6px;font-size:13px;line-height:1.4}
-      div button{min-width:74px;font-size:12px}
-      button:focus-visible{outline:3px solid #1d6e9b;outline-offset:1px}
+      @media(max-width:374px){section{left:6px;width:calc(100vw - 12px);padding:8px}div{gap:2px}div button{padding:5px;font-size:12px}p{font-size:13px}}
+      @media(max-width:767px){:host{padding-bottom:var(--panel-space,0px)}}
     `,root);
     if (shop) {
       const offer = el('a','Публічна оферта',root);
@@ -44,7 +49,9 @@
     const settings = el('button','Налаштування аналітики',root);
     const panel = el('section','',root);
     panel.setAttribute('aria-label','Згода на аналітику');
-    el('p','Cookie для аналітики та реклами AIRA. Вибір можна змінити внизу сторінки.',panel);
+    const message=el('p','Ми використовуємо cookie для аналітики та реклами. ',panel);
+    const details=el('a','Детальніше',message);
+    details.href='https://wearaira.com/privacy';
     const choices=el('article','',panel);
     choices.hidden=true;
     const option=(title,on)=>{
@@ -58,24 +65,41 @@
     const google=option('Google Analytics — відвідування та покупки',read()==='yes');
     const meta=option('Meta Pixel — ефективність реклами та показ релевантних оголошень у Facebook й Instagram',marketing()==='yes');
     const group = el('div','',panel);
-    const no = el('button','Відхилити',group), edit=el('button','Налаштувати',group), selected=el('button','Зберегти вибір',group), yes = el('button','Дозволити все',group);
+    const yes=el('button','Дозволити все',group), no=el('button','Відхилити',group),
+      edit=el('button','Налаштувати',group), selected=el('button','Зберегти вибір',group);
     panel.hidden = !!read() && !!marketing();
     selected.hidden=true;
     const expand=()=>{
-      choices.hidden=false; edit.hidden=true; selected.hidden=false;
+      choices.hidden=false; edit.hidden=true; yes.hidden=true; selected.hidden=false;
       google.focus();
     };
     edit.onclick=expand;
-    const header=shop && document.querySelector('.product__block--header');
-    if(header && !panel.hidden){
-      const host=document.createElement('div');
-      header.prepend(host);
-      const inline=host.attachShadow({mode:'open'});
-      inline.append(css.cloneNode(true),panel);
-      panel.className='inline';
+    // Follow the live height of the shop shortcut, including zoom and device rotation.
+    if (root.host) {
+      let quick;
+      const layout=()=>{
+        const height=quick?.offsetHeight||0;
+        panel.style.setProperty('--buy-gap',height ? (height+6)+'px' : '0px');
+        root.host.style.setProperty('--panel-space',panel.hidden?'0px':(panel.offsetHeight+height+24)+'px');
+      };
+      const resize=typeof ResizeObserver==='function'?new ResizeObserver(layout):null;
+      resize?.observe(panel);
+      const connect=()=>{
+        const button=document.getElementById('aira-buy-shortcut');
+        if(button===quick)return;
+        if(quick)resize?.unobserve(quick);
+        quick=button;
+        if(quick)resize?.observe(quick);
+        layout();
+      };
+      if(shop){
+        connect();
+        new MutationObserver(connect).observe(document.body,{childList:true});
+      }
+      window.addEventListener('resize',layout);
+      layout();
     }
     settings.onclick = () => {
-      if(panel.className==='inline'){root.appendChild(panel);panel.className='';}
       google.checked=read()==='yes';meta.checked=marketing()==='yes';
       panel.hidden = false; expand();
     };
@@ -86,7 +110,10 @@
     function apply(g,m){
       save(g?'yes':'no');save(m?'yes':'no','aira_meta');
       panel.hidden=true;
-      if(!g){window['ga-disable-'+id]=true;clear(['_ga','_ga_'+id.slice(2)]);}
+      if(!g){
+        window['ga-disable-'+id]=true;
+        if(loaded)googleConsent(false);
+        clear(['_ga','_ga_'+id.slice(2)]);}
       if(!m){
         if(pixelLoaded)window.fbq('consent','revoke');
         clear(['_fbp','_fbc']);
@@ -170,11 +197,18 @@
     document.head.appendChild(script);
     observe(send,marketing,initialMarketing);
   }
+  // Basic Consent Mode v2. Only initialize Google after analytics opt-in.
+  // Marketing consent covers Meta only. Google advertising stays disabled.
+  function tag(){window.airaGA.push(arguments);}
+  const denied={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'};
+  function googleConsent(enabled){
+    tag('consent','update',{...denied,analytics_storage:enabled?'granted':'denied'});
+  }
   let loaded = false;
   function start() {
     if (read()!=='yes') return;
     window['ga-disable-'+id] = false;
-    if (loaded) return;
+    if (loaded) {googleConsent(true);return;}
     loaded = true;
     // Do not pass query strings, free text, personal checkout paths or full referrers.
     const path = location.pathname;
@@ -191,8 +225,8 @@
     let ref = '';
     try { ref = new URL(document.referrer).origin+'/'; } catch {}
     window.airaGA = [];
-    function tag(){ window.airaGA.push(arguments); }
-    tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_personalization:'denied',ad_user_data:'denied'});
+    tag('consent','default',{...denied});
+    googleConsent(true);
     // Apply these defaults before Google initializes its own page view.
     tag('set',{page_location:page.href,page_referrer:ref,page_title:order?'AIRA checkout':'AIRA '+clean,
       allow_google_signals:false,allow_ad_personalization_signals:false});

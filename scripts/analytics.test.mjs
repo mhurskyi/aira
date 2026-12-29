@@ -108,3 +108,27 @@ test('Instagram ad links, redirects and separate consent',()=>{
   assert.equal(simulate(host,'no',[],path,'yes',true,bad).scripts().length,0);
  }
 });
+test('Basic Consent Mode v2 on both sites: default, update, revoke, re-grant',()=>{
+ for(const host of ['wearaira.com','shop.wearaira.com']){
+  const s=simulate(host,'',[],'/','',true);
+  assert.equal(s.window.airaGA,undefined);
+  assert.equal(s.scripts().length,0);
+  s.btn('Дозволити все');
+  const q=s.window.airaGA;
+  assert.equal(q[0][0],'consent');
+  assert.equal(q[0][1],'default');
+  assert.equal(q[1][1],'update');
+  assert.ok(q.findIndex(r=>r[0]==='config')>1);
+  s.btn('Відхилити');
+  assert.equal(s.window['ga-disable-G-PQB8H2N7Q7'],true);
+  s.boxes[0].checked=true;s.boxes[1].checked=false;
+  s.btn('Зберегти вибір');
+  const states=q.filter(r=>r[0]==='consent').map(r=>r[2]);
+  assert.equal(states.map(r=>r.analytics_storage).join(','),'denied,granted,denied,granted');
+  for(const state of states)for(const key of ['ad_storage','ad_user_data','ad_personalization'])
+    assert.equal(state[key],'denied');
+  assert.equal(s.window['ga-disable-G-PQB8H2N7Q7'],false);
+  assert.equal(q.filter(r=>r[0]==='config').length,1);
+  assert.equal(s.sent(),'page_view');
+ }
+});
