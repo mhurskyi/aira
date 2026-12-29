@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../public/aira-analytics.js',import.meta.url),'utf8');
-function simulate(host,consent='',rows=[],path='/size',meta='',safe=false){
+function simulate(host,consent='',rows=[],path='/size',meta='',safe=false,ref='https://www.instagram.com/'){
  const elements=[],events={},cookies=new Map([['aira_metrics',consent],['aira_meta',meta]]);
  const element=tag=>{const e={tag,setAttribute(){},appendChild(){},attachShadow:()=>element('shadow')};elements.push(e);return e};
  const document={head:element('head'),body:element('body'),createElement:element,addEventListener:(name,cb)=>{const old=events[name];events[name]=e=>{old?.(e);cb(e)}},
- querySelector:s=>s.startsWith('h1')?{}:null,referrer:safe?'https://www.instagram.com/':'https://www.instagram.com/?secret=private',
+ querySelector:s=>s.startsWith('h1')?{}:null,referrer:safe?ref:'https://www.instagram.com/?secret=private',
  get cookie(){return Array.from(cookies,kv=>kv.join('=')).join('; ')},
  set cookie(c){cookies.set(...c.split(';')[0].split('='))}};
  const window={dataLayer:rows};
@@ -23,10 +23,10 @@ test('opt-in before loading, no fields, one tag and revocation',()=>{
  s.btn('Дозволити все');s.btn('Дозволити все');
  assert.equal(s.scripts().length,1);
  const shop=()=>s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=header-strip')}});
- shop();assert.equal(s.sent(),'shop_click');
+ shop();assert.equal(s.sent(),'page_view,shop_click');
  assert.doesNotMatch(JSON.stringify(s.window.airaGA),/chest|private/);
  assert.match(JSON.stringify(s.window.airaGA),/utm_source=ig/);
- s.btn('Відхилити');shop();assert.equal(s.sent(),'shop_click');
+ s.btn('Відхилити');shop();assert.equal(s.sent(),'page_view,shop_click');
 });
 test('shop sanitizes ecommerce and preserves original data layer',()=>{
  const payload=event=>({event,ecommerce:{transaction_id:35,value:2900,phone:'private',items:[{item_id:'FLC-NVY-SM',price:2900,email:'private'}]}});
@@ -77,7 +77,7 @@ test('both channels share the shop link without duplicating it',()=>{
  const s=simulate('wearaira.com','yes',[],'/','yes',true);
  assert.equal(s.scripts().length,2);
  s.events.click({target:{closest:()=>new URL('https://shop.wearaira.com/?utm_medium=hero')}});
- assert.equal(s.sent(),'shop_click');
+ assert.equal(s.sent(),'page_view,shop_click');
  assert.equal(s.window.fbq.queue.at(-1)[2],'ShopClick');
 });
 test('fleece landing only after GA consent and once per document',()=>{
@@ -87,10 +87,24 @@ test('fleece landing only after GA consent and once per document',()=>{
  s.btn('Відхилити');
  assert.equal(s.window.airaGA,undefined);
  s.btn('Дозволити все');s.btn('Дозволити все');
- assert.equal(s.sent(),'fleece_landing');
+ assert.equal(s.sent(),'page_view,fleece_landing');
  s.events['aira:size-picker']();
- assert.equal(s.sent(),'fleece_landing,fleece_size_open');
+ assert.equal(s.sent(),'page_view,fleece_landing,fleece_size_open');
  assert.doesNotMatch(JSON.stringify(s.window.airaGA),/fbclid/);
  s.btn('Відхилити');s.events['aira:size-picker']();
- assert.equal(s.sent(),'fleece_landing,fleece_size_open');
+ assert.equal(s.sent(),'page_view,fleece_landing,fleece_size_open');
+});
+
+test('Instagram ad links, redirects and separate consent',()=>{
+ const host='shop.wearaira.com',path='/kostium-aira-na-flisi-z-knopkamy-temno-synii/?utm_source=meta&utm_campaign=FLC%20%7C%20UA&utm_content=navy%20(1)&fbclid=click_01';
+ const redirect='https://l.instagram.com/?u='+encodeURIComponent('https://'+host+path)+'&e=example';
+ const s=simulate(host,'yes',[],path,'yes',true,redirect);
+ assert.equal(s.sent(),'page_view,fleece_landing');
+ assert.equal(s.window.fbq.queue.filter(e=>e[2]==='PageView').length,1);
+ assert.doesNotMatch(JSON.stringify(s.window.airaGA),/click_01|example/);
+ assert.match(JSON.stringify(s.window.airaGA),/FLC.*UA/);
+ assert.equal(simulate(host,'no',[],path,'no',true,redirect).scripts().length,0);
+ for(const bad of [redirect+'&email=private',redirect+'&u=other', 'https://l.instagram.com/?u='+encodeURIComponent('https://'+host+'/account/'), 'https://l.instagram.com/?u=https://example.org/', 'https://l.instagram.com/?u='+encodeURIComponent('https://'+host+'/?email=private')]){
+  assert.equal(simulate(host,'no',[],path,'yes',true,bad).scripts().length,0);
+ }
 });

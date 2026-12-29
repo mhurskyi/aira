@@ -102,14 +102,25 @@
   }
   let pixelLoaded=false;
   // Pixel includes browser URL and referrer. Skip private routes and unknown query fields.
-  function safeUrl(url){
+  function safeUrl(url,referrer=false){
     if(!url)return true;
     try{
       const u=new URL(url);
+      if(u.username||u.password||u.protocol!=='https:')return false;
+      // Only accept a Meta redirect to a validated public AIRA URL.
+      if(referrer && ['l.instagram.com','l.facebook.com','lm.facebook.com'].includes(u.hostname)&&u.search){
+        if(u.port||u.hash||!['/','/l.php'].includes(u.pathname)||u.searchParams.getAll('u').length!==1)return false;
+        for(const [key,value] of u.searchParams){
+          if(key!=='u'&&(!['e','h','s','fbclid'].includes(key)||!/^[\w.-]{1,512}$/.test(value)))return false;
+        }
+        const target=new URL(u.searchParams.get('u'));
+        return !target.port&&[domain,'www.'+domain,'shop.'+domain].includes(target.hostname)&&safeUrl(target.href);
+      }
       if(u.hostname!==domain&&!u.hostname.endsWith('.'+domain))return !u.search&&!u.hash;
       if(!/^\/[a-z0-9/_-]*$/i.test(u.pathname)||/\d{7}|^\/(?:admin|edit|profile|account|login|customer|auth|cabinet|password|orders?|payment|api)(?:\/|$)|^\/checkout\/.+/i.test(u.pathname))return false;
       if(u.hash&&!/^#[a-z-]{1,32}$/i.test(u.hash))return false;
       for(const [key,v] of u.searchParams){
+        if(/^utm_(campaign|content|medium|source|term|id)$/.test(key)&&/^[\p{L}\d _.:()|-]{1,160}$/u.test(v)&&!/\d{7}/.test(v))continue;
         if(!/^(utm_(source|medium|campaign|content|term|id)|fbclid|gclid|srsltid|igsh|igshid|test_event_code|event_source|sort|page)$/.test(key)||
           !/^[\p{L}\d _.-]{1,512}$/u.test(v))return false;
       }
@@ -117,7 +128,7 @@
     }catch{return false;}
   }
   function startMeta(){
-    if(marketing()!=='yes'||!safeUrl(location.href)||!safeUrl(document.referrer))return;
+    if(marketing()!=='yes'||!safeUrl(location.href)||!safeUrl(document.referrer,true))return;
     if(pixelLoaded){window.fbq('consent','grant');return;}
     if(window.fbq)return;
     pixelLoaded=true;
@@ -174,7 +185,7 @@
     if (!['site','shop'].includes(params.get('utm_source'))) {
       for (const key of ['utm_source','utm_medium','utm_campaign','utm_content']) {
         const val = params.get(key);
-        if (/^[a-z][a-z0-9_-]{0,48}$/i.test(val||'')) page.searchParams.set(key,val);
+        if (/^\p{L}[\p{L}\d _.:()|-]{0,159}$/u.test(val||'')&&!/\d{7}/.test(val)) page.searchParams.set(key,val);
       }
     }
     let ref = '';
@@ -196,6 +207,7 @@
     script.async=true;
     script.src='https://www.googletagmanager.com/gtag/js?id='+id+'&l=airaGA';
     document.head.appendChild(script);
+    if (!order && clean!=='/other/') send('page_view',{page_location:page.href,page_referrer:ref});
     observe(send,read,initialConsent);
     // Only a currently rendered product after analytics opt-in. No URL, click ID or size.
     if(shop && /^\/kostium-aira-na-flisi-z-knopkamy-(temno-synii|bezhevyi)\/(?:\d+\/)?$/.test(path)
